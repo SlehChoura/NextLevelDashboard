@@ -16,7 +16,7 @@ import { PILOTAGE_OBJECTIVES } from "./pilotage"
  * persistés (localStorage) s'en servent pour rafraîchir les données initiales déjà enregistrées
  * dans le navigateur d'un visiteur précédent, sans toucher à ce qu'il a lui-même créé.
  */
-export const SEED_VERSION = 15
+export const SEED_VERSION = 16
 
 /**
  * Date du fichier de suivi dont sont tirées les valeurs de référence du pilotage : un navigateur
@@ -28,7 +28,7 @@ export const SEED_PILOTAGE_DATE = "2026-12-06"
  * Instant d'intégration du dernier fichier de suivi : un import fait avant (même plus tôt le même
  * jour, quand deux versions du fichier se suivent) est plus ancien que ces données.
  */
-export const SEED_REFERENCE_AT = "2026-12-06T09:00:00.000Z"
+export const SEED_REFERENCE_AT = "2026-12-06T22:00:00.000Z"
 
 /** Colonnes de l'onglet "Agents IA4CYB" (première colonne = agent suivi, suivantes = critères). */
 export const DASHBOARD_HEADERS = [
@@ -46,9 +46,10 @@ export const DASHBOARD_HEADERS = [
 ]
 
 /**
- * Fichier du 06/12. Statuts au vocabulaire « Utilisable en mission opérationnelle » / « En
- * développement ». La colonne « Agent industrialisé » est désormais exportée correctement (Oui /
- * Non) : ses valeurs sont reprises telles quelles.
+ * Fichier corrigé du 06/12 (14 agents, dont MITREMapper et Pilot assistant for Service center).
+ * Statuts au vocabulaire « Utilisable en mission opérationnelle » / « En développement ». La colonne
+ * « Agent industrialisé » est exportée correctement (Oui / Non) : ses valeurs sont reprises telles
+ * quelles, cohérentes avec le pilotage (10 agents industrialisés, 10 publiés sur AI Showcase).
  */
 export const DASHBOARD_ROWS: unknown[][] = [
   ["Smart Identity Analyzer", "Utilisable en mission opérationnelle", 1, 0.9, 1, 0.5, 0.6, "Non", 1, "Oui", "Oui"],
@@ -69,12 +70,14 @@ export const DASHBOARD_ROWS: unknown[][] = [
     "En cours",
     "Non",
   ],
-  ["AI-Powered NIS2 Intelligence & Compliance Assistant", "En développement", 0.5, 0.5, 0.25, 0.25, 0.5, "Non", 2, "Oui", "Oui"],
+  ["AI-Powered NIS2 Intelligence & Compliance Assistant", "En développement", 0.5, 0.5, 0.25, 0.25, 0.5, "Non", 2, "Oui", "Non"],
   ["Cyber-by-Design Project Assistant", "Utilisable en mission opérationnelle", 1, 1, 1, 0.75, 1, "Oui", 2, "Oui", "Oui"],
-  ["The Deliverable Purifier – Automated Anonymization & KM Re-injection", "En développement", "", 1, 1, 0.5, "", "", "", "", "Oui"],
+  ["The Deliverable Purifier – Automated Anonymization & KM Re-injection", "En développement", "", 1, 1, 0.5, "", "", "", "Oui", "Oui"],
   ["Kovex", "Utilisable en mission opérationnelle", 1, 0.75, 1, 0.25, 1, "", 2, "Oui", "Oui"],
   ["RegWatch", "Utilisable en mission opérationnelle", 0.5, 1, 1, 0.25, 0.25, "", 1, "Oui", "Oui"],
   ["WaveWarden", "Utilisable en mission opérationnelle", 1, 1, 1, 0.25, 0.5, "Oui", 2, "", "Oui"],
+  ["MITREMapper", "Utilisable en mission opérationnelle", 1, 0, 0, 0.25, 0.5, "Non", 0, "", "Non"],
+  ["Pilot assistant for Service center", "En développement", "", "", "", "", "", "Non", 0, "", "Non"],
 ]
 
 const dashboardSheet: ParsedSheet = {

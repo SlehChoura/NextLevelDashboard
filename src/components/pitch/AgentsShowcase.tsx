@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { ExternalLink, PlayCircle, Sparkles } from "lucide-react"
-import { AgentArt, THEME_ICONS } from "./AgentArt"
+import { AgentArt } from "./AgentArt"
+import { THEME_ICONS } from "./themeIcons"
 import { useReportStore } from "../../store/reportStore"
 import { AGENT_PROFILES, AI_SHOWCASE_CYBER_URL, findAgentProfile, type AgentProfile } from "../../lib/agentProfiles"
 import { AGENT_THEMES } from "../../lib/pitch"

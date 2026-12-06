@@ -167,13 +167,15 @@ export function AgentDetailDialog({
             {profile && (
               <>
                 <section className="flex flex-wrap gap-x-8 gap-y-3">
-                  <div>
-                    <h3 className={sectionTitle}>Porteur</h3>
-                    <p className="mt-1.5 flex items-center gap-2 text-sm font-medium">
-                      <OwnerAvatar name={profile.owner} />
-                      {profile.owner}
-                    </p>
-                  </div>
+                  {profile.owner && (
+                    <div>
+                      <h3 className={sectionTitle}>Porteur</h3>
+                      <p className="mt-1.5 flex items-center gap-2 text-sm font-medium">
+                        <OwnerAvatar name={profile.owner} />
+                        {profile.owner}
+                      </p>
+                    </div>
+                  )}
                   {profile.bt && (
                     <div>
                       <h3 className={sectionTitle}>BT</h3>

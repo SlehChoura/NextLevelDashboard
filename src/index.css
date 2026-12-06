@@ -155,6 +155,27 @@ body {
   background: var(--color-bg);
 }
 
+/* Page « Bilan 2026 » : éclats de confettis qui flottent dans l'en-tête. */
+@keyframes bilan-confetti {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-14px) rotate(160deg);
+  }
+}
+.bilan-confetti {
+  animation: bilan-confetti 4.2s ease-in-out infinite;
+}
+/* Fonds colorés conservés à l'impression (export PDF des pages de présentation). */
+.print-exact {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
