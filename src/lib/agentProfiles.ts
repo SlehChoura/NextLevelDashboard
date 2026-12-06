@@ -268,7 +268,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
       "Veille réglementaire assistée par IA qui suit la transposition de la directive NIS 2 dans 29 pays européens. Chaque semaine, un agent autonome lit environ 80 sources officielles et de presse et propose les nouveautés à la validation d'experts. Fonctionnalités : veille avec score de pertinence et traduction, assistant qui répond en citant ses sources, rapports clients générés en PowerPoint. Extensible à d'autres réglementations.",
     tags: ["Veille réglementaire", "NIS 2"],
     showcaseName: "RegWatch",
-    done: ["Interface complète", "Utilisé par des consultants (pas encore en mission)"],
+    done: ["Interface complète", "Utilisé par des consultants, et désormais en mission"],
     next: ["Connecter le fichier comparatif de veille NIS 2 à l'outil déployé sur Parallax (mise à jour automatique)"],
     bt: "CTC",
   },

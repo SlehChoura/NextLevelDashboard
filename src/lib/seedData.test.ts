@@ -20,10 +20,10 @@ import type { ReportData } from "../types"
 describe("données initiales", () => {
   it("rattachent chaque action à un objectif existant, avec une date valide", () => {
     const ids = new Set(PILOTAGE_OBJECTIVES.map((o) => o.id))
-    // Seule exception : l'action budgétaire, rattachée dans le fichier à « Gouvernance », qui n'est
-    // pas un objectif du pilotage.
+    // Seules exceptions : les actions budgétaires, rattachées dans le fichier à « Gouvernance » ou à
+    // aucun objectif, la gouvernance n'étant pas un objectif du pilotage.
     const unlinked = SEED_ACTIONS.filter((a) => !ids.has(a.objectiveId)).map((a) => a.title)
-    expect(unlinked).toEqual(["Définir les besoins budgétaires 2027 de la communauté AI4CYB Makers"])
+    expect(unlinked).toEqual(["Définir les besoins budgétaires 2027 de la communauté AI4CYB Makers", "Budget"])
     for (const a of SEED_ACTIONS) {
       expect(a.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
       expect(a.id.startsWith(SEED_ACTION_PREFIX)).toBe(true)
@@ -116,9 +116,9 @@ describe("migration des données persistées", () => {
     const propale = findCriterionByKeyword(SEED_REPORT.template, "propale")!
     const missions = findCriterionByKeyword(SEED_REPORT.template, "mission")!
     expect(SEED_REPORT.rows.map((r) => r[propale.key])).toEqual([
-      "non", "non", "oui", "non", "en_cours", "non", "non", "oui", "non", "non", "non", "en_cours",
+      "non", "non", "oui", "non", "en_cours", "non", "non", "oui", "non", "non", "non", "oui",
     ])
-    expect(SEED_REPORT.rows.map((r) => r[missions.key])).toEqual([1, 14, 3, 20, 2, 0, 2, 2, 0, 2, 0, 0])
+    expect(SEED_REPORT.rows.map((r) => r[missions.key])).toEqual([1, 17, 3, 20, 2, 0, 2, 2, 0, 2, 1, 2])
   })
 
   it("tolère un état persisté corrompu", () => {
@@ -167,12 +167,12 @@ describe("mise à jour des données de référence (fichier du 14/10)", () => {
     targets: Object.fromEntries(PILOTAGE_OBJECTIVES.map((o) => [o.id, o.target])),
   }
   const old = { values: { agents_industrialises: 9 }, targets: { agents_industrialises: 10 } }
-  const recentImport = "2026-11-20T09:00:00.000Z"
+  const recentImport = "2026-12-07T09:00:00.000Z"
   const olderImport = "2026-10-06T09:00:00.000Z"
   const userAction: ActionItem = { id: "u1", title: "Mon action", owner: "moi", objectiveId: "", status: "todo", dueDate: "" }
 
   it("donne les nouvelles valeurs du pilotage à un navigateur qui n'a rien importé depuis", () => {
-    expect(refreshPilotage({ ...old, lastImportAt: null }, 6, defaults).values).toMatchObject({ agents_industrialises: 9, missions_avec_agents: 41 })
+    expect(refreshPilotage({ ...old, lastImportAt: null }, 6, defaults).values).toMatchObject({ agents_industrialises: 10, missions_avec_agents: 52 })
     expect(refreshPilotage({ ...old, lastImportAt: olderImport }, 6, defaults).values).toEqual(defaults.values)
   })
 
@@ -185,11 +185,11 @@ describe("mise à jour des données de référence (fichier du 14/10)", () => {
     const byId = Object.fromEntries(PILOTAGE_OBJECTIVES.map((o) => [o.id, [o.defaultCurrent, o.target]]))
     expect(byId).toMatchObject({
       consultants_vibe_coding: [300, 250],
-      agents_disponibles: [12, 20],
-      agents_industrialises: [9, 10],
-      missions_avec_agents: [41, 50],
-      licences_claude: [23, 25],
-      demo_ai_showcase: [3, 10],
+      agents_disponibles: [14, 20],
+      agents_industrialises: [10, 10],
+      missions_avec_agents: [52, 50],
+      licences_claude: [27, 25],
+      demo_ai_showcase: [6, 10],
     })
   })
 
@@ -216,9 +216,9 @@ describe("mise à jour des données de référence (fichier du 14/10)", () => {
 
   it("considère un import fait plus tôt le même jour comme plus ancien que les données de référence", () => {
     // Deux versions du fichier ont été intégrées le 14/10 : un import du matin est dépassé.
-    expect(refreshDashboard({ ...SEED_REPORT, rows: [] }, "2026-11-19T08:00:00.000Z").rows).toHaveLength(12)
+    expect(refreshDashboard({ ...SEED_REPORT, rows: [] }, "2026-12-06T08:00:00.000Z").rows).toHaveLength(12)
     const later = { ...SEED_REPORT, rows: [] }
-    expect(refreshDashboard(later, "2026-11-19T18:00:00.000Z")).toBe(later)
+    expect(refreshDashboard(later, "2026-12-06T18:00:00.000Z")).toBe(later)
   })
 
   it("remplace une photo enregistrée à la date d'une photo de référence, sauf import plus récent", () => {
@@ -239,6 +239,7 @@ describe("mise à jour des données de référence (fichier du 14/10)", () => {
       "2026-10-29",
       "2026-11-11",
       "2026-11-19",
+      "2026-12-06",
     ])
     expect(mergeSeedHistory(undefined).map((s) => s.date)).toEqual(SEED_HISTORY.map((s) => s.date))
   })
@@ -268,7 +269,7 @@ describe("modifications faites dans l'application, à la mise à jour des donné
     const persisted = {
       values: { agents_industrialises: 1 },
       targets: {},
-      lastImportAt: "2026-11-20T09:00:00.000Z",
+      lastImportAt: "2026-12-07T09:00:00.000Z",
       valuesImportedAt: null,
       editedAt: undefined as string | null | undefined,
     }
@@ -276,7 +277,7 @@ describe("modifications faites dans l'application, à la mise à jour des donné
     expect(next.values).toEqual(defaults.values)
     expect(next.editedAt).toBeNull()
     // Sans date propre (données enregistrées par une version précédente), la date commune fait foi.
-    const legacy = { values: { agents_industrialises: 1 }, targets: {}, lastImportAt: "2026-11-20T09:00:00.000Z" }
+    const legacy = { values: { agents_industrialises: 1 }, targets: {}, lastImportAt: "2026-12-07T09:00:00.000Z" }
     expect(refreshPilotage(legacy, 13, defaults)).toBe(legacy)
     expect(ownOrLegacy(undefined, "x")).toBe("x")
     expect(ownOrLegacy(null, "x")).toBeNull()
@@ -290,7 +291,7 @@ describe("modifications faites dans l'application, à la mise à jour des donné
 
   it("remplace une liste d'actions illisible par les actions de référence", () => {
     expect(refreshActions(undefined, 13, null)).toEqual(SEED_ACTIONS)
-    expect(refreshActions({ broken: true }, 13, "2026-11-20T09:00:00.000Z")).toEqual(SEED_ACTIONS)
+    expect(refreshActions({ broken: true }, 13, "2026-12-07T09:00:00.000Z")).toEqual(SEED_ACTIONS)
   })
 
   it("garde un dashboard corrigé avec « Modifier les données »", () => {

@@ -1,6 +1,9 @@
 import { useState } from "react"
 import { ArrowLeft, ArrowRight, Lock, PlayCircle, Sparkles, Target, Users } from "lucide-react"
 import { DEMO_SCENARIOS } from "../../lib/pitch"
+import { AGENT_PROFILES, findAgentProfile } from "../../lib/agentProfiles"
+import { findCriterionByKeyword } from "../../lib/criteria"
+import { useReportStore } from "../../store/reportStore"
 
 /**
  * Chapitre 5 : deux démos en direct, déroulées étape par étape devant le client. Chaque étape met
@@ -12,6 +15,16 @@ export function DemoGuide() {
   const scenario = DEMO_SCENARIOS[scenarioIndex]
   const step = scenario.steps[stepIndex]
   const last = scenario.steps.length - 1
+  const report = useReportStore((s) => s.report)
+
+  /** Missions réalisées par l'agent d'une démo, d'après le dashboard (0 si inconnu). */
+  function missionsOf(code: string): number {
+    const profile = AGENT_PROFILES.find((p) => p.code === code)
+    const criterion = findCriterionByKeyword(report.template, "mission")
+    const row = report.rows.find((r) => findAgentProfile(String(r.label ?? "")) === profile)
+    const n = row && criterion ? Number(row[criterion.key]) : 0
+    return Number.isFinite(n) ? n : 0
+  }
 
   function chooseScenario(i: number) {
     setScenarioIndex(i)
@@ -48,7 +61,7 @@ export function DemoGuide() {
                 {s.audience}
               </span>
               <span className="mt-3 flex flex-wrap gap-1.5">
-                {s.highlights.map((h) => (
+                {[...(missionsOf(s.code) > 0 ? [`${missionsOf(s.code)} mission${missionsOf(s.code) > 1 ? "s" : ""} réalisée${missionsOf(s.code) > 1 ? "s" : ""}`] : []), ...s.highlights].map((h) => (
                   <span
                     key={h}
                     className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${active ? "bg-white/12 text-white" : "bg-[var(--color-accent-soft)] text-[var(--color-accent)]"}`}

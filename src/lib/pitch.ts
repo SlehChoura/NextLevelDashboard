@@ -227,7 +227,7 @@ export interface DemoScenario {
   tagline: string
   /** Pour qui l'agent est conçu. */
   audience: string
-  /** Trois atouts mis en avant sur la carte de la démo. */
+  /** Atouts mis en avant sur la carte de la démo (le nombre de missions s'y ajoute, tiré du dashboard). */
   highlights: string[]
   url: string
   /** Démonstrateur hébergé sur l'environnement Wavestone (connexion SSO). */
@@ -237,7 +237,7 @@ export interface DemoScenario {
 
 /**
  * Deux démos parmi les derniers liens du classeur de pilotage : SAM (démo publique, utile à toute
- * équipe projet) et CrisisMaker (l'agent le plus utilisé en mission). Textes écrits pour être
+ * équipe projet) et CrisisMaker (l'un des agents les plus utilisés en mission). Textes écrits pour être
  * présentés tels quels au client : fonctionnalités et bénéfices, sans consigne d'animation.
  */
 export const DEMO_SCENARIOS: DemoScenario[] = [
@@ -282,7 +282,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     name: "CrisisMaker",
     tagline: "Des exercices de crise immersifs et réalistes, conçus en un temps record.",
     audience: "RSSI, cellules de crise et directions générales",
-    highlights: ["Notre agent le plus utilisé en mission", "Contenus multi-formats", "Compatible avec vos modèles d'IA"],
+    highlights: ["Contenus multi-formats", "Compatible avec vos modèles d'IA"],
     url: "https://internal.w-cyberlab.com/DXEPHV/default/",
     internal: true,
     steps: [

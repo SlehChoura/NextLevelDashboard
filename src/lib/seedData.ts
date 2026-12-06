@@ -16,19 +16,19 @@ import { PILOTAGE_OBJECTIVES } from "./pilotage"
  * persistés (localStorage) s'en servent pour rafraîchir les données initiales déjà enregistrées
  * dans le navigateur d'un visiteur précédent, sans toucher à ce qu'il a lui-même créé.
  */
-export const SEED_VERSION = 14
+export const SEED_VERSION = 15
 
 /**
  * Date du fichier de suivi dont sont tirées les valeurs de référence du pilotage : un navigateur
  * qui n'a rien importé depuis reçoit ces valeurs à la place des précédentes.
  */
-export const SEED_PILOTAGE_DATE = "2026-11-19"
+export const SEED_PILOTAGE_DATE = "2026-12-06"
 
 /**
  * Instant d'intégration du dernier fichier de suivi : un import fait avant (même plus tôt le même
  * jour, quand deux versions du fichier se suivent) est plus ancien que ces données.
  */
-export const SEED_REFERENCE_AT = "2026-11-19T09:00:00.000Z"
+export const SEED_REFERENCE_AT = "2026-12-06T09:00:00.000Z"
 
 /** Colonnes de l'onglet "Agents IA4CYB" (première colonne = agent suivi, suivantes = critères). */
 export const DASHBOARD_HEADERS = [
@@ -46,42 +46,16 @@ export const DASHBOARD_HEADERS = [
 ]
 
 /**
- * Fichier du 19/11. Les statuts y adoptent le vocabulaire « Utilisable en mission opérationnelle »
- * (ex-« Déployable / Présentable en contexte client »). La colonne « Agent industrialisé » du
- * fichier exporté reprend toujours la colonne voisine « Parallax » du classeur de pilotage (« Fait »,
- * « En cours ») : les valeurs ci-dessous restent celles de la vraie colonne « Agent industrialisé »
- * du classeur (9 « Oui »), cohérentes avec le pilotage.
+ * Fichier du 06/12. Statuts au vocabulaire « Utilisable en mission opérationnelle » / « En
+ * développement ». La colonne « Agent industrialisé » est désormais exportée correctement (Oui /
+ * Non) : ses valeurs sont reprises telles quelles.
  */
 export const DASHBOARD_ROWS: unknown[][] = [
-  ["Smart Identity Analyzer", "Utilisable en mission opérationnelle", 1, 0.9, 0.5, 0.5, 0.6, "Non", 1, "Oui", "Oui"],
-  ["Crisis Maker", "Utilisable en mission opérationnelle", 1, 1, 0.75, 1, 1, "Non", 14, "Oui", "Oui"],
-  [
-    "Booster EBIOS RM – Analyse de risques",
-    "Utilisable en mission opérationnelle",
-    1,
-    0.75,
-    0.75,
-    0.5,
-    1,
-    "Oui",
-    3,
-    "Oui",
-    "Oui",
-  ],
+  ["Smart Identity Analyzer", "Utilisable en mission opérationnelle", 1, 0.9, 1, 0.5, 0.6, "Non", 1, "Oui", "Oui"],
+  ["Crisis Maker", "Utilisable en mission opérationnelle", 1, 1, 0.75, 1, 1, "Non", 17, "Oui", "Oui"],
+  ["Booster EBIOS RM – Analyse de risques", "Utilisable en mission opérationnelle", 1, 0.75, 1, 0.5, 1, "Oui", 3, "Oui", "Oui"],
   ["Web Recon", "Utilisable en mission opérationnelle", 1, 1, 1, 0.25, 1, "Non", 20, "Oui", "Oui"],
-  [
-    "The CyberBench Intelligence Orchestrator",
-    "Utilisable en mission opérationnelle",
-    0.75,
-    0.33,
-    0.5,
-    1,
-    0.75,
-    "En cours",
-    2,
-    "Oui",
-    "Oui",
-  ],
+  ["The CyberBench Intelligence Orchestrator", "Utilisable en mission opérationnelle", 0.75, 1, 0.75, 1, 1, "En cours", 2, "Oui", "Oui"],
   [
     "The CTI Threat Landscape Scout – Autonomous Threat Landscape Generation",
     "En développement",
@@ -95,36 +69,12 @@ export const DASHBOARD_ROWS: unknown[][] = [
     "En cours",
     "Non",
   ],
-  [
-    "AI-Powered NIS2 Intelligence & Compliance Assistant",
-    "En développement",
-    0.5,
-    0.5,
-    0.25,
-    0.25,
-    0.5,
-    "Non",
-    2,
-    "Oui",
-    "Oui",
-  ],
-  ["Cyber-by-Design Project Assistant", "Utilisable en mission opérationnelle", 1, 1, 0.75, 0.75, 1, "Oui", 2, "Oui", "Oui"],
-  [
-    "The Deliverable Purifier – Automated Anonymization & KM Re-injection",
-    "En développement",
-    "",
-    1,
-    1,
-    0.5,
-    "",
-    "",
-    "",
-    "",
-    "Oui",
-  ],
-  ["Kovex", "Utilisable en mission opérationnelle", 1, 0.75, 0.75, 0.25, 1, "", 2, "Oui", "Oui"],
-  ["RegWatch", "Utilisable en mission opérationnelle", 0.5, 1, 0.75, 0.25, 0.25, "", "", "", "Non"],
-  ["WaveWarden", "En développement", 0.5, 0.25, 0.25, 0.25, 0.5, "En cours", "", "", "Non"],
+  ["AI-Powered NIS2 Intelligence & Compliance Assistant", "En développement", 0.5, 0.5, 0.25, 0.25, 0.5, "Non", 2, "Oui", "Oui"],
+  ["Cyber-by-Design Project Assistant", "Utilisable en mission opérationnelle", 1, 1, 1, 0.75, 1, "Oui", 2, "Oui", "Oui"],
+  ["The Deliverable Purifier – Automated Anonymization & KM Re-injection", "En développement", "", 1, 1, 0.5, "", "", "", "", "Oui"],
+  ["Kovex", "Utilisable en mission opérationnelle", 1, 0.75, 1, 0.25, 1, "", 2, "Oui", "Oui"],
+  ["RegWatch", "Utilisable en mission opérationnelle", 0.5, 1, 1, 0.25, 0.25, "", 1, "Oui", "Oui"],
+  ["WaveWarden", "Utilisable en mission opérationnelle", 1, 1, 1, 0.25, 0.5, "Oui", 2, "", "Oui"],
 ]
 
 const dashboardSheet: ParsedSheet = {
@@ -323,7 +273,7 @@ export const SEED_ACTIONS: ActionItem[] = [
     title: "Constituer le backlog des cas d'usage à développer en vibe coding (backlog DAIS et travaux des BT)",
     owner: "Anna VALIER",
     objectiveId: "agents_disponibles",
-    status: "todo",
+    status: "in_progress",
     dueDate: "2026-11-30",
   },
   {
@@ -347,7 +297,7 @@ export const SEED_ACTIONS: ActionItem[] = [
     title: "Slides DI day",
     owner: "Anna VALIER",
     objectiveId: "bt_academy_transformees",
-    status: "in_progress",
+    status: "done",
     dueDate: "2026-11-25",
   },
   {
@@ -363,8 +313,24 @@ export const SEED_ACTIONS: ActionItem[] = [
     title: "Vérifier agents industrialisés/prêt pour client",
     owner: "Anna VALIER",
     objectiveId: "agents_disponibles",
+    status: "done",
+    dueDate: "2026-11-25",
+  },
+  {
+    id: "seed-action-28",
+    title: "Etablir règles de protections des données",
+    owner: "",
+    objectiveId: "missions_avec_agents",
+    status: "todo",
+    dueDate: "2026-12-31",
+  },
+  {
+    id: "seed-action-29",
+    title: "Budget",
+    owner: "Anna VALIER",
+    objectiveId: "",
     status: "in_progress",
-    dueDate: "2026-11-20",
+    dueDate: "2027-01-20",
   },
 ]
 
@@ -376,11 +342,26 @@ const ADDED_ON_2026_10_14 = ["licences_claude", "demo_ai_showcase"]
 const without = (record: Record<string, number>, ids: string[]) =>
   Object.fromEntries(Object.entries(record).filter(([id]) => !ids.includes(id)))
 
+/** Valeurs du pilotage des fichiers du 29/10, du 11/11 et du 19/11 (avant celui du 06/12). */
+const values1119 = {
+  ...referenceValues,
+  bt_academy_transformees: 1,
+  certifications_claude: 6,
+  agents_disponibles: 12,
+  agents_industrialises: 9,
+  missions_avec_agents: 41,
+  licences_claude: 23,
+  publication_ai_showcase: 9,
+  demo_ai_showcase: 3,
+}
+/** Dashboard des agents du fichier du 19/11. */
+const dashboard1119 = { agents: 12, missions: 46, ready: 8, propale: 2 }
+
 /** Cibles jusqu'au fichier du 11/11 : celle des BT Academies valait 5 (ramenée à 4 le 19/11). */
 const targets1111 = { ...referenceTargets, bt_academy_transformees: 5 }
 
 const values1005 = {
-  ...without(referenceValues, ADDED_ON_2026_10_14),
+  ...without(values1119, ADDED_ON_2026_10_14),
   consultants_vibe_coding: 250,
   agents_disponibles: 10,
   agents_industrialises: 9,
@@ -396,7 +377,7 @@ const dashboard1111 = { agents: 12, missions: 46, ready: 7, propale: 2 }
 const dashboard1029 = { agents: 12, missions: 42, ready: 7, propale: 2 }
 
 /** Fichier corrigé du 21/10, avant celui du 29/10. */
-const values1021 = { ...referenceValues, licences_claude: 0 }
+const values1021 = { ...values1119, licences_claude: 0 }
 const dashboard1021 = { agents: 12, missions: 41, ready: 7, propale: 5 }
 
 /** Fichier corrigé du 14/10, avant celui du 21/10. */
@@ -405,7 +386,7 @@ const targets1014 = { ...targets1111, licences_claude: 23 }
 const dashboard1014 = { agents: 12, missions: 41, ready: 7, propale: 3 }
 
 /**
- * Historique initial : les fichiers de suivi du 30/09, du 05/10, du 14/10, du 21/10, du 29/10, du 11/11 et du
+ * Historique initial : les fichiers de suivi du 30/09, du 05/10, du 14/10, du 21/10, du 29/10, du 11/11, du 19/11 et du
  * {@link SEED_PILOTAGE_DATE},
  * pour que « Depuis la dernière mise à jour » montre d'emblée les évolutions (et les cibles révisées).
  */
@@ -426,7 +407,8 @@ export const SEED_HISTORY: Snapshot[] = [
   { date: "2026-10-05", values: values1005, targets: targets1005, dashboard: dashboardBefore1014 },
   { date: "2026-10-14", values: values1014, targets: targets1014, dashboard: dashboard1014 },
   { date: "2026-10-21", values: values1021, targets: targets1111, dashboard: dashboard1021 },
-  { date: "2026-10-29", values: referenceValues, targets: targets1111, dashboard: dashboard1029 },
-  { date: "2026-11-11", values: referenceValues, targets: targets1111, dashboard: dashboard1111 },
+  { date: "2026-10-29", values: values1119, targets: targets1111, dashboard: dashboard1029 },
+  { date: "2026-11-11", values: values1119, targets: targets1111, dashboard: dashboard1111 },
+  { date: "2026-11-19", values: values1119, targets: referenceTargets, dashboard: dashboard1119 },
   makeSnapshot(SEED_PILOTAGE_DATE, referenceValues, referenceTargets, SEED_REPORT),
 ]

@@ -66,6 +66,7 @@ export function IndustrialisationPilotage() {
   const [axisIndex, setAxisIndex] = useState(0)
 
   const metrics = dashboardMetrics(report)
+  const goalReached = industrialisedTarget > 0 && industrialised >= industrialisedTarget
   // Maturité moyenne des agents sur chaque axe (cellules vides exclues).
   const maturity = useMemo(
     () =>
@@ -84,7 +85,7 @@ export function IndustrialisationPilotage() {
 
   const governance = [
     { icon: Gauge, value: PILOTAGE_OBJECTIVES.length, label: "indicateurs suivis dans le pilotage" },
-    { icon: ListChecks, value: actionsCount, label: "actions pilotées, chacune avec un porteur" },
+    { icon: ListChecks, value: actionsCount, label: "actions pilotées pour atteindre ces objectifs" },
     {
       icon: RefreshCw,
       value: snapshots.length,
@@ -101,10 +102,16 @@ export function IndustrialisationPilotage() {
           <div className="relative flex flex-wrap items-center gap-6">
             <GoalRing value={industrialised} target={industrialisedTarget} />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-energy)]">Notre objectif</p>
-              <p className="mt-1 text-2xl leading-tight font-semibold">{industrialisedTarget} agents industrialisés</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-energy)]">
+                {goalReached ? "Objectif atteint" : "Notre objectif"}
+              </p>
+              <p className="mt-1 text-2xl leading-tight font-semibold">
+                {goalReached ? `${industrialised} agents industrialisés` : `${industrialisedTarget} agents industrialisés`}
+              </p>
               <p className="mt-2 text-sm text-white/75">
-                {industrialised} déjà industrialisés, {metrics.ready} agents utilisables en mission opérationnelle aujourd'hui.
+                {goalReached
+                  ? `Cible de ${industrialisedTarget} atteinte, et ${metrics.ready} agents utilisables en mission opérationnelle aujourd'hui.`
+                  : `${industrialised} déjà industrialisés, ${metrics.ready} agents utilisables en mission opérationnelle aujourd'hui.`}
               </p>
             </div>
           </div>
