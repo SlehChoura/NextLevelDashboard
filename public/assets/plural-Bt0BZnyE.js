@@ -1,0 +1,1 @@
+function e(e,t,n=`${t}s`){return`${e} ${Math.abs(e)<2?t:n}`}export{e as t};
