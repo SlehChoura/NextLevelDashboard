@@ -36,16 +36,9 @@ export function workbookFrom(sheets: Partial<Record<string, unknown[][]>>): XLSX
 export { ACTIONS_SHEET_NAME, DASHBOARD_SHEET_NAME, PILOTAGE_SHEET_NAME }
 
 /**
- * Écarts réels du fichier de suivi du 06/12, repris dans les données de référence : une action
- * sans porteur, et trois chiffres du pilotage qui ne correspondent pas à l'onglet agents (14 agents
- * disponibles pour 12 listés, 10 publiés sur AI Showcase pour 9 « Oui », 10 industrialisés pour 11
- * « Oui »). À retirer quand le fichier sera corrigé.
+ * Écart réel du fichier de suivi corrigé du 06/12, repris dans les données de référence : une
+ * action sans porteur. Les chiffres du pilotage et de l'onglet agents concordent désormais.
  */
 export const KNOWN_REFERENCE_WARNINGS = [
   "[Actions] Ligne 29 : action « Etablir règles de protections des données » sans porteur.",
-  "[Cohérence entre onglets] « Agents disponibles » vaut 14 dans l'onglet Suivi pilotage, mais l'onglet Agents IA4CYB compte 12 agents — à vérifier.",
-  "[Cohérence entre onglets] « Agents AI4CYB publiés sur AI Showcase » vaut 10 dans l'onglet Suivi pilotage, " +
-    "mais l'onglet Agents IA4CYB compte 9 agents avec « Oui » en « Publication dans le showcase AI » — à vérifier.",
-  "[Cohérence entre onglets] « Agents industrialisés » vaut 10 dans l'onglet Suivi pilotage, " +
-    "mais l'onglet Agents IA4CYB compte 11 agents avec « Oui » en « Agent industrialisé » — à vérifier.",
 ]

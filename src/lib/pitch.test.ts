@@ -36,3 +36,12 @@ describe("agents utilisables en mission", () => {
     expect(isClientReadyStatus("en_developpement")).toBe(false)
   })
 })
+
+describe("contenu de la page Bilan 2026", () => {
+  it("décrit les temps forts de l'année et les chantiers 2027", async () => {
+    const { MILESTONES_2026, PERSPECTIVES_2027 } = await import("./bilan")
+    expect(MILESTONES_2026.map((m) => m.period)).toEqual(["Juin – juillet", "Septembre", "Octobre", "Novembre", "Décembre"])
+    for (const m of MILESTONES_2026) expect(m.items.length).toBeGreaterThan(2)
+    expect(PERSPECTIVES_2027.length).toBeGreaterThan(0)
+  })
+})

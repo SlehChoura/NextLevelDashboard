@@ -10,6 +10,7 @@ const loaders = {
   pilotage: () => import("./pages/PilotagePage").then((m) => ({ default: m.PilotagePage })),
   actions: () => import("./pages/ActionsPage").then((m) => ({ default: m.ActionsPage })),
   pitch: () => import("./pages/PitchPage").then((m) => ({ default: m.PitchPage })),
+  bilan: () => import("./pages/BilanPage").then((m) => ({ default: m.BilanPage })),
   donnees: () => import("./pages/DonneesPage").then((m) => ({ default: m.DonneesPage })),
   notFound: () => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })),
 }
@@ -22,6 +23,7 @@ const PilotagePage = lazy(loaders.pilotage)
 const ActionsPage = lazy(loaders.actions)
 const DonneesPage = lazy(loaders.donnees)
 const PitchPage = lazy(loaders.pitch)
+const BilanPage = lazy(loaders.bilan)
 const NotFoundPage = lazy(loaders.notFound)
 
 /**
@@ -54,6 +56,7 @@ export default function App() {
             <Route path="kpis" element={<KpisPage />} />
             <Route path="donnees" element={<DonneesPage />} />
             <Route path="pitch" element={<PitchPage />} />
+            <Route path="bilan-2026" element={<BilanPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

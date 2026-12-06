@@ -116,9 +116,9 @@ describe("migration des données persistées", () => {
     const propale = findCriterionByKeyword(SEED_REPORT.template, "propale")!
     const missions = findCriterionByKeyword(SEED_REPORT.template, "mission")!
     expect(SEED_REPORT.rows.map((r) => r[propale.key])).toEqual([
-      "non", "non", "oui", "non", "en_cours", "non", "non", "oui", "non", "non", "non", "oui",
+      "non", "non", "oui", "non", "en_cours", "non", "non", "oui", "non", "non", "non", "oui", "non", "non",
     ])
-    expect(SEED_REPORT.rows.map((r) => r[missions.key])).toEqual([1, 17, 3, 20, 2, 0, 2, 2, 0, 2, 1, 2])
+    expect(SEED_REPORT.rows.map((r) => r[missions.key])).toEqual([1, 17, 3, 20, 2, 0, 2, 2, 0, 2, 1, 2, 0, 0])
   })
 
   it("tolère un état persisté corrompu", () => {
@@ -209,16 +209,16 @@ describe("mise à jour des données de référence (fichier du 14/10)", () => {
   it("donne au dashboard les agents de référence, en gardant son titre", () => {
     const old10 = { ...SEED_REPORT, rows: SEED_REPORT.rows.slice(0, 10), meta: { ...SEED_REPORT.meta, title: "Mon titre" } }
     const next = refreshDashboard(old10, null)
-    expect(next.rows).toHaveLength(12)
+    expect(next.rows).toHaveLength(14)
     expect(next.meta.title).toBe("Mon titre")
     expect(refreshDashboard(old10, recentImport)).toBe(old10)
   })
 
   it("considère un import fait plus tôt le même jour comme plus ancien que les données de référence", () => {
     // Deux versions du fichier ont été intégrées le 14/10 : un import du matin est dépassé.
-    expect(refreshDashboard({ ...SEED_REPORT, rows: [] }, "2026-12-06T08:00:00.000Z").rows).toHaveLength(12)
+    expect(refreshDashboard({ ...SEED_REPORT, rows: [] }, "2026-12-06T21:00:00.000Z").rows).toHaveLength(14)
     const later = { ...SEED_REPORT, rows: [] }
-    expect(refreshDashboard(later, "2026-12-06T18:00:00.000Z")).toBe(later)
+    expect(refreshDashboard(later, "2026-12-06T23:00:00.000Z")).toBe(later)
   })
 
   it("remplace une photo enregistrée à la date d'une photo de référence, sauf import plus récent", () => {

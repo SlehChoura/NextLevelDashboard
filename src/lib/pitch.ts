@@ -210,6 +210,8 @@ export const AGENT_THEMES: Record<string, string> = {
   UC8: "Gestion de crise",
   UC2: "Renseignement sur la menace",
   UC5: "Gestion des connaissances",
+  UC13: "Renseignement sur la menace",
+  UC14: "Pilotage des services",
 }
 
 export interface DemoStep {

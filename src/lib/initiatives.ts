@@ -16,12 +16,6 @@ export interface Initiative {
 
 export const INITIATIVES: Initiative[] = [
   {
-    title: "Mapping MITRE",
-    description:
-      "À partir du contexte du client, du renseignement sur la menace (CTI) et des règles de détection en place, l'agent génère la heat map MITRE ATT&CK de sa couverture.",
-    url: "https://benoitmarionpro.github.io/MITREMapper",
-  },
-  {
     title: "Earshot – transcription locale de réunions",
     bt: "CDR",
     status: "Disponible",
@@ -34,7 +28,7 @@ export const INITIATIVES: Initiative[] = [
     bt: "CDR",
     status: "Disponible",
     description:
-      "Outil blue team en Python : lit les journaux Windows (EVTX, Sysmon), Linux (auth.log) et macOS, applique 36 règles Sigma (dont des corrélations brute force et password spraying) et produit un rapport HTML / JSON où chaque alerte est rattachée à MITRE ATT&CK, en différé ou en temps réel. Complémentaire du Mapping MITRE.",
+      "Outil blue team en Python : lit les journaux Windows (EVTX, Sysmon), Linux (auth.log) et macOS, applique 36 règles Sigma (dont des corrélations brute force et password spraying) et produit un rapport HTML / JSON où chaque alerte est rattachée à MITRE ATT&CK, en différé ou en temps réel. Complémentaire de l'agent MITREMapper.",
     url: "https://github.com/Bouliw/vigie",
   },
   {

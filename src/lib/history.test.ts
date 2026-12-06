@@ -7,14 +7,15 @@ import { clearBrowserData } from "./browserData"
 
 describe("chiffres du dashboard", () => {
   it("compte agents, missions, agents utilisables en mission et propales types", () => {
-    expect(dashboardMetrics(SEED_REPORT)).toEqual({ agents: 12, missions: 52, ready: 9, propale: 3 })
+    expect(dashboardMetrics(SEED_REPORT)).toEqual({ agents: 14, missions: 52, ready: 10, propale: 3 })
   })
 })
 
 describe("agents industrialisés (colonne K de l'onglet agents)", () => {
   it("liste les agents marqués « Oui », dans l'ordre du fichier", () => {
     const agents = industrialisedAgents(SEED_REPORT)
-    expect(agents).toHaveLength(11)
+    expect(agents).toHaveLength(10)
+    expect(agents).not.toContain("AI-Powered NIS2 Intelligence & Compliance Assistant")
     expect(agents[0]).toBe("Smart Identity Analyzer")
     expect(agents).toContain("RegWatch")
     expect(agents).not.toContain("The CTI Threat Landscape Scout – Autonomous Threat Landscape Generation")
@@ -112,8 +113,9 @@ describe("historique des mises à jour", () => {
     })
     expect(latest.targetRevisions).toEqual([])
     expect(latest.dashboard.map((c) => [c.label, c.from, c.to])).toEqual([
+      ["Agents IA4CYB suivis", 12, 14],
       ["Missions réalisées (somme par agent)", 46, 52],
-      ["Agents utilisables en mission", 8, 9],
+      ["Agents utilisables en mission", 8, 10],
       ["Agents avec propale type", 2, 3],
     ])
   })
