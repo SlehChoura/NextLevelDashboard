@@ -68,7 +68,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "BT Academy",
     direction: "up",
     target: 4,
-    defaultCurrent: 1,
+    defaultCurrent: 3,
   },
   {
     id: "consultants_vibe_coding",
@@ -90,7 +90,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "certifications",
     direction: "up",
     target: 10,
-    defaultCurrent: 6,
+    defaultCurrent: 12,
   },
   {
     id: "agents_disponibles",
@@ -101,7 +101,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "agents",
     direction: "up",
     target: 20,
-    defaultCurrent: 12,
+    defaultCurrent: 14,
   },
   {
     id: "agents_industrialises",
@@ -112,7 +112,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "agents",
     direction: "up",
     target: 10,
-    defaultCurrent: 9,
+    defaultCurrent: 10,
   },
   {
     id: "missions_avec_agents",
@@ -123,7 +123,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "missions",
     direction: "up",
     target: 50,
-    defaultCurrent: 41,
+    defaultCurrent: 52,
   },
   {
     id: "licences_claude",
@@ -134,7 +134,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "licences",
     direction: "up",
     target: 25,
-    defaultCurrent: 23,
+    defaultCurrent: 27,
   },
   {
     id: "disponibilite_cicd",
@@ -178,7 +178,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "agents",
     direction: "up",
     target: 10,
-    defaultCurrent: 9,
+    defaultCurrent: 10,
   },
   {
     id: "demo_ai_showcase",
@@ -189,7 +189,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "agents",
     direction: "up",
     target: 10,
-    defaultCurrent: 3,
+    defaultCurrent: 6,
   },
 ]
 
