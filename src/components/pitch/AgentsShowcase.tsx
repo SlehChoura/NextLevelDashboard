@@ -5,6 +5,9 @@ import { THEME_ICONS } from "./themeIcons"
 import { useReportStore } from "../../store/reportStore"
 import { AGENT_PROFILES, AI_SHOWCASE_CYBER_URL, findAgentProfile, type AgentProfile } from "../../lib/agentProfiles"
 import { AGENT_THEMES } from "../../lib/pitch"
+import { themeLabel } from "../../lib/pitch.en"
+import { localizeProfile } from "../../lib/agentProfiles.en"
+import { useI18n } from "../../i18n"
 import { findCriterionByKeyword, formatCellValue, getOption } from "../../lib/criteria"
 import { isClientReadyStatus } from "../../lib/fixedFormatImport"
 import { AgentDetailDialog } from "../dashboard/AgentDetailDialog"
@@ -32,6 +35,7 @@ export function AgentsShowcase() {
   const [theme, setTheme] = useState(ALL)
   const [showUpcoming, setShowUpcoming] = useState(false)
   const [selected, setSelected] = useState<DataRow | null>(null)
+  const { t, lang, n } = useI18n()
 
   const { template } = report
   const statusCriterion = template.criteria.find((c) => c.key === template.statusKey)
@@ -67,32 +71,32 @@ export function AgentsShowcase() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="Thèmes" className="flex flex-wrap gap-1.5">
-          {themes.map((t) => (
+        <div role="tablist" aria-label={t("Thèmes", "Themes")} className="flex flex-wrap gap-1.5">
+          {themes.map((th) => (
             <button
-              key={t}
+              key={th}
               type="button"
               role="tab"
-              aria-selected={t === theme}
-              onClick={() => setTheme(t)}
+              aria-selected={th === theme}
+              onClick={() => setTheme(th)}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
-                t === theme
+                th === theme
                   ? "bg-[var(--color-primary)] text-white"
                   : "border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-accent)]/50"
               }`}
             >
-              {t !== ALL && (() => {
-                const Icon = THEME_ICONS[t]
+              {th !== ALL && (() => {
+                const Icon = THEME_ICONS[th]
                 return Icon ? <Icon className="h-3.5 w-3.5" aria-hidden /> : null
               })()}
-              {t}
+              {th === ALL ? t("Tous", "All") : themeLabel(th, lang)}
             </button>
           ))}
         </div>
         <div className="no-print flex flex-wrap items-center gap-4 text-xs">
           <label className="flex items-center gap-2 text-[var(--color-text)]">
             <input type="checkbox" checked={showUpcoming} onChange={(e) => setShowUpcoming(e.target.checked)} />
-            Afficher les agents en préparation
+            {t("Afficher les agents en préparation", "Show agents in preparation")}
           </label>
           <a
             href={AI_SHOWCASE_CYBER_URL}
@@ -100,7 +104,7 @@ export function AgentsShowcase() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 font-semibold text-[var(--color-accent)] hover:underline"
           >
-            Ouvrir AI Showcase Cyber
+            {t("Ouvrir AI Showcase Cyber", "Open AI Showcase Cyber")}
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
           </a>
         </div>
@@ -111,6 +115,7 @@ export function AgentsShowcase() {
           const status = agent.row && statusCriterion ? agent.row[statusCriterion.key] : null
           const option = statusCriterion ? getOption(statusCriterion, status) : undefined
           const ThemeIcon = THEME_ICONS[agent.theme] ?? Sparkles
+          const profile = localizeProfile(agent.profile, lang)
           return (
             <article
               key={agent.profile.code}
@@ -122,12 +127,12 @@ export function AgentsShowcase() {
                 <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-primary)] via-[var(--color-primary)]/40 to-transparent" aria-hidden />
                 <span className="absolute top-4 left-5 inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/90 backdrop-blur-sm">
                   <ThemeIcon className="h-3.5 w-3.5 text-[var(--color-energy)]" aria-hidden />
-                  {agent.theme}
+                  {themeLabel(agent.theme, lang)}
                 </span>
                 <div className="absolute right-5 bottom-4 left-5">
                   <h3 className="text-xl leading-tight font-semibold">{agent.name}</h3>
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    {agent.profile.tags.map((tag) => (
+                    {profile.tags.map((tag) => (
                       <span key={tag} className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] text-white/90">
                         {tag}
                       </span>
@@ -139,15 +144,15 @@ export function AgentsShowcase() {
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex flex-wrap items-center gap-2">
                   {statusCriterion && status ? (
-                    <Badge label={formatCellValue(statusCriterion, status)} color={option?.color ?? "neutral"} />
+                    <Badge label={formatCellValue(statusCriterion, status, lang)} color={option?.color ?? "neutral"} />
                   ) : null}
                   {agent.missions > 0 && (
                     <span className="text-xs font-semibold text-[var(--color-primary)]">
-                      {agent.missions} mission{agent.missions > 1 ? "s" : ""}
+                      {n(agent.missions, ["mission", "missions"], ["engagement", "engagements"])}
                     </span>
                   )}
                 </div>
-                <p className="mt-3 line-clamp-4 text-sm text-[var(--color-text-muted)]">{agent.profile.description}</p>
+                <p className="mt-3 line-clamp-4 text-sm text-[var(--color-text-muted)]">{profile.description}</p>
 
                 <div className="no-print mt-auto flex flex-wrap gap-2 pt-4">
                   {agent.row && (
@@ -156,7 +161,7 @@ export function AgentsShowcase() {
                       onClick={() => setSelected(agent.row ?? null)}
                       className="rounded-full border border-[var(--color-border)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-text)] transition-colors duration-200 hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
                     >
-                      Voir la fiche
+                      {t("Voir la fiche", "View profile")}
                     </button>
                   )}
                   {agent.profile.demoUrl ? (
@@ -167,7 +172,7 @@ export function AgentsShowcase() {
                       className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent)] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[var(--color-accent-dark)]"
                     >
                       <PlayCircle className="h-3.5 w-3.5" aria-hidden />
-                      Démo en direct
+                      {t("Démo en direct", "Live demo")}
                     </a>
                   ) : agent.profile.showcaseName ? (
                     <a
@@ -177,7 +182,7 @@ export function AgentsShowcase() {
                       className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-accent)] transition-colors duration-200 hover:bg-[var(--color-accent)] hover:text-white"
                     >
                       <PlayCircle className="h-3.5 w-3.5" aria-hidden />
-                      Démo sur AI Showcase
+                      {t("Démo sur AI Showcase", "Demo on AI Showcase")}
                     </a>
                   ) : null}
                 </div>

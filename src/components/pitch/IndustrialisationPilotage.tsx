@@ -7,7 +7,9 @@ import { useHistoryStore } from "../../store/historyStore"
 import { averageOfNumeric, findCriterionByKeyword } from "../../lib/criteria"
 import { dashboardMetrics } from "../../lib/dashboardMetrics"
 import { PILOTAGE_OBJECTIVES } from "../../lib/pilotage"
-import { INDUSTRIALISATION_CRITERIA, MATURITY_AXES } from "../../lib/pitch"
+import { MATURITY_AXES } from "../../lib/pitch"
+import { pitchContent } from "../../lib/pitch.en"
+import { useI18n } from "../../i18n"
 import { CountUp } from "../ui/CountUp"
 
 const RADAR_SIZE = 300
@@ -22,6 +24,7 @@ function point(i: number, n: number, ratio: number): [number, number] {
 
 /** Jauge circulaire de l'objectif d'agents industrialisés. */
 function GoalRing({ value, target }: { value: number; target: number }) {
+  const { t } = useI18n()
   const ratio = target > 0 ? Math.min(1, value / target) : 0
   const r = 52
   const circumference = 2 * Math.PI * r
@@ -46,7 +49,7 @@ function GoalRing({ value, target }: { value: number; target: number }) {
         <span className="text-4xl font-semibold tabular-nums">
           <CountUp value={value} />
         </span>
-        <span className="text-xs text-white/70">sur {target}</span>
+        <span className="text-xs text-white/70">{t("sur", "of")} {target}</span>
       </div>
     </div>
   )
@@ -64,6 +67,11 @@ export function IndustrialisationPilotage() {
   const actionsCount = useActionsStore((s) => s.actions.length)
   const snapshots = useHistoryStore((s) => s.snapshots)
   const [axisIndex, setAxisIndex] = useState(0)
+  const { t, lang, date } = useI18n()
+  const content = pitchContent(lang)
+  // Libellés affichés dans la langue courante ; l'axe français sert à retrouver la colonne.
+  const axesText = content.maturityAxes
+  const plural = (count: number) => (count === 1 ? "" : "s")
 
   const metrics = dashboardMetrics(report)
   const goalReached = industrialisedTarget > 0 && industrialised >= industrialisedTarget
@@ -73,23 +81,36 @@ export function IndustrialisationPilotage() {
       MATURITY_AXES.map((a) => {
         const criterion = findCriterionByKeyword(report.template, a.axis)
         const avg = criterion ? averageOfNumeric(report.rows, criterion.key) : null
-        return { axis: a.axis, value: avg === null ? 0 : Math.round(avg) }
+        return { key: a.axis, value: avg === null ? 0 : Math.round(avg) }
       }),
     [report],
   )
-  const axis = MATURITY_AXES[axisIndex]
+  const axis = axesText[axisIndex]
   const axisValue = maturity[axisIndex].value
   const n = maturity.length
   const polygon = maturity.map((m, i) => point(i, n, Math.min(100, m.value) / 100).join(",")).join(" ")
   const firstUpdate = snapshots[0]?.date
 
   const governance = [
-    { icon: Gauge, value: PILOTAGE_OBJECTIVES.length, label: "indicateurs suivis dans le pilotage" },
-    { icon: ListChecks, value: actionsCount, label: "actions pilotées pour atteindre ces objectifs" },
+    {
+      icon: Gauge,
+      value: PILOTAGE_OBJECTIVES.length,
+      label: t("indicateurs suivis dans le pilotage", "indicators tracked in steering"),
+    },
+    {
+      icon: ListChecks,
+      value: actionsCount,
+      label: t("actions pilotées pour atteindre ces objectifs", "actions steered to reach these objectives"),
+    },
     {
       icon: RefreshCw,
       value: snapshots.length,
-      label: firstUpdate ? `mises à jour du suivi depuis le ${firstUpdate.slice(8, 10)}/${firstUpdate.slice(5, 7)}` : "mises à jour du suivi",
+      label: firstUpdate
+        ? t(
+            `mises à jour du suivi depuis le ${date(firstUpdate, { day: "2-digit", month: "2-digit" })}`,
+            `tracking updates since ${date(firstUpdate, { day: "numeric", month: "short" })}`,
+          )
+        : t("mises à jour du suivi", "tracking updates"),
     },
   ]
 
@@ -103,24 +124,32 @@ export function IndustrialisationPilotage() {
             <GoalRing value={industrialised} target={industrialisedTarget} />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-energy)]">
-                {goalReached ? "Objectif atteint" : "Notre objectif"}
+                {goalReached ? t("Objectif atteint", "Objective reached") : t("Notre objectif", "Our objective")}
               </p>
               <p className="mt-1 text-2xl leading-tight font-semibold">
-                {goalReached ? `${industrialised} agents industrialisés` : `${industrialisedTarget} agents industrialisés`}
+                {goalReached
+                  ? t(`${industrialised} agents industrialisés`, `${industrialised} industrialised agent${plural(industrialised)}`)
+                  : t(`${industrialisedTarget} agents industrialisés`, `${industrialisedTarget} industrialised agent${plural(industrialisedTarget)}`)}
               </p>
               <p className="mt-2 text-sm text-white/75">
                 {goalReached
-                  ? `Cible de ${industrialisedTarget} atteinte, et ${metrics.ready} agents utilisables en mission opérationnelle aujourd'hui.`
-                  : `${industrialised} déjà industrialisés, ${metrics.ready} agents utilisables en mission opérationnelle aujourd'hui.`}
+                  ? t(
+                      `Cible de ${industrialisedTarget} atteinte, et ${metrics.ready} agents utilisables en mission opérationnelle aujourd'hui.`,
+                      `Target of ${industrialisedTarget} reached, and ${metrics.ready} agent${plural(metrics.ready)} usable in live engagements today.`,
+                    )
+                  : t(
+                      `${industrialised} déjà industrialisés, ${metrics.ready} agents utilisables en mission opérationnelle aujourd'hui.`,
+                      `${industrialised} already industrialised, ${metrics.ready} agent${plural(metrics.ready)} usable in live engagements today.`,
+                    )}
               </p>
             </div>
           </div>
 
-          <p className="relative mt-7 text-xs font-semibold uppercase tracking-[0.14em] text-white/60">Un agent industrialisé, c'est</p>
+          <p className="relative mt-7 text-xs font-semibold uppercase tracking-[0.14em] text-white/60">{t("Un agent industrialisé, c'est", "An industrialised agent means")}</p>
           <ol className="relative mt-3">
-            {INDUSTRIALISATION_CRITERIA.map((c, i) => (
+            {content.industrialisationCriteria.map((c, i) => (
               <li key={c} className="anim-rise relative flex gap-3 pb-3 last:pb-0" style={{ ["--i" as string]: i }}>
-                {i < INDUSTRIALISATION_CRITERIA.length - 1 && (
+                {i < content.industrialisationCriteria.length - 1 && (
                   <span className="absolute top-6 bottom-0 left-[11px] w-px bg-[var(--color-energy)]/35" aria-hidden />
                 )}
                 <CheckCircle2 className="relative h-6 w-6 shrink-0 rounded-full bg-[var(--color-primary)] text-[var(--color-energy)]" strokeWidth={2} aria-hidden />
@@ -132,10 +161,12 @@ export function IndustrialisationPilotage() {
 
         {/* Radar de maturité */}
         <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">Maturité moyenne de nos agents</p>
-          <p className="mt-1 text-xs text-[var(--color-text-muted)]">Chaque agent est évalué sur 5 axes. Cliquez sur un axe pour voir son échelle.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">{t("Maturité moyenne de nos agents", "Average maturity of our agents")}</p>
+          <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+            {t("Chaque agent est évalué sur 5 axes. Cliquez sur un axe pour voir son échelle.", "Each agent is assessed on 5 axes. Click an axis to see its scale.")}
+          </p>
           <div className="mt-2 grid items-center gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
-            <svg viewBox={`-50 -6 ${RADAR_SIZE + 100} ${RADAR_SIZE + 14}`} className="mx-auto w-full max-w-[420px] overflow-visible" role="img" aria-label="Radar de maturité moyenne des agents">
+            <svg viewBox={`-50 -6 ${RADAR_SIZE + 100} ${RADAR_SIZE + 14}`} className="mx-auto w-full max-w-[420px] overflow-visible" role="img" aria-label={t("Radar de maturité moyenne des agents", "Radar of the agents' average maturity")}>
               <defs>
                 <linearGradient id="pitch-radar-fill" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0" stopColor="#451dc7" stopOpacity="0.55" />
@@ -169,7 +200,7 @@ export function IndustrialisationPilotage() {
                 const [lx, ly] = point(i, n, 1.3)
                 const selected = i === axisIndex
                 return (
-                  <g key={m.axis} className="cursor-pointer" onClick={() => setAxisIndex(i)}>
+                  <g key={m.key} className="cursor-pointer" onClick={() => setAxisIndex(i)}>
                     <circle cx={x} cy={y} r={selected ? 6 : 4} fill={selected ? "#04f06a" : "#451dc7"} stroke="#fff" strokeWidth="2" />
                     <text
                       x={lx}
@@ -179,10 +210,10 @@ export function IndustrialisationPilotage() {
                       className={`text-[14px] ${selected ? "font-semibold" : ""}`}
                       fill={selected ? "var(--color-accent)" : "var(--color-text-muted)"}
                     >
-                      {m.axis}
+                      {axesText[i].axis}
                     </text>
                     <text x={lx} y={ly + 17} textAnchor="middle" dominantBaseline="middle" className="text-[14px] font-semibold" fill="var(--color-text)">
-                      {m.value} %
+                      {t(`${m.value} %`, `${m.value}%`)}
                     </text>
                   </g>
                 )
@@ -190,10 +221,10 @@ export function IndustrialisationPilotage() {
             </svg>
 
             <div>
-              <div role="tablist" aria-label="Axes de maturité" className="flex flex-wrap gap-1.5">
-                {MATURITY_AXES.map((a, i) => (
+              <div role="tablist" aria-label={t("Axes de maturité", "Maturity axes")} className="flex flex-wrap gap-1.5">
+                {axesText.map((a, i) => (
                   <button
-                    key={a.axis}
+                    key={MATURITY_AXES[i].axis}
                     type="button"
                     role="tab"
                     aria-selected={i === axisIndex}
@@ -206,7 +237,7 @@ export function IndustrialisationPilotage() {
                   </button>
                 ))}
               </div>
-              <ol key={axis.axis} role="tabpanel" className="stagger mt-3 space-y-1.5">
+              <ol key={MATURITY_AXES[axisIndex].axis} role="tabpanel" className="stagger mt-3 space-y-1.5">
                 {axis.levels.map((level) => {
                   const reached = axisValue >= Number.parseInt(level.score, 10)
                   return (

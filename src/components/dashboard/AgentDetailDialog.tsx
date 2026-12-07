@@ -3,6 +3,8 @@ import { CheckCircle2, CircleDashed, ExternalLink, Flag, PlayCircle, Users } fro
 import type { DataRow, ReportTemplate } from "../../types"
 import { formatCellValue, getOption } from "../../lib/criteria"
 import { AI_SHOWCASE_CYBER_URL, findAgentProfile } from "../../lib/agentProfiles"
+import { localizeProfile } from "../../lib/agentProfiles.en"
+import { useI18n } from "../../i18n"
 import { Badge } from "../common/Badge"
 import { OwnerAvatar } from "../ui/OwnerAvatar"
 
@@ -24,6 +26,7 @@ export function AgentDetailDialog({
   onClose: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const { t, lang, term } = useI18n()
 
   useEffect(() => {
     const dialog = ref.current
@@ -35,7 +38,8 @@ export function AgentDetailDialog({
   const labelCriterion = template.criteria.find((c) => c.role === "label")
   const statusCriterion = template.criteria.find((c) => c.key === template.statusKey)
   const name = row && labelCriterion ? String(row[labelCriterion.key] ?? "") : ""
-  const profile = name ? findAgentProfile(name) : undefined
+  const found = name ? findAgentProfile(name) : undefined
+  const profile = found ? localizeProfile(found, lang) : undefined
   const status = row && statusCriterion ? row[statusCriterion.key] : null
   const percentCriteria = template.criteria.filter((c) => c.type === "percent")
   const otherCriteria = template.criteria.filter(
@@ -55,11 +59,11 @@ export function AgentDetailDialog({
           <header className="relative px-5 pt-5 pb-4 text-white sm:px-6" style={{ background: "var(--gradient-brand)" }}>
             <div className="flex items-start justify-between gap-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
-                {profile ? `${profile.code} · ${profile.source}` : "Agent IA4CYB"}
+                {profile ? `${profile.code} · ${profile.source}` : t("Agent IA4CYB", "AI4CYB agent")}
               </p>
               <button
                 onClick={onClose}
-                aria-label="Fermer"
+                aria-label={t("Fermer", "Close")}
                 className="-mt-1 -mr-1 rounded-lg px-2 py-1 text-lg leading-none text-white/80 hover:bg-white/10"
               >
                 ×
@@ -71,7 +75,7 @@ export function AgentDetailDialog({
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {statusCriterion && status && (
                 <span className="rounded-full bg-white px-0.5 py-0.5">
-                  <Badge label={formatCellValue(statusCriterion, status)} color={getOption(statusCriterion, status)?.color ?? "neutral"} />
+                  <Badge label={formatCellValue(statusCriterion, status, lang)} color={getOption(statusCriterion, status)?.color ?? "neutral"} />
                 </span>
               )}
               {profile?.tags.map((tag) => (
@@ -86,7 +90,7 @@ export function AgentDetailDialog({
             {profile ? (
               <p className="text-sm leading-relaxed">{profile.description}</p>
             ) : (
-              <p className="text-sm text-[var(--color-text-muted)]">Pas encore de fiche descriptive pour cet agent.</p>
+              <p className="text-sm text-[var(--color-text-muted)]">{t("Pas encore de fiche descriptive pour cet agent.", "No profile yet for this agent.")}</p>
             )}
 
             {(profile?.showcaseName || profile?.demoUrl) && (
@@ -99,8 +103,8 @@ export function AgentDetailDialog({
                     className={`${linkButton} bg-[var(--color-accent)] text-white hover:opacity-90`}
                   >
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                    Voir sur AI Showcase
-                    <span className="font-normal text-white/75">« {profile.showcaseName} »</span>
+                    {t("Voir sur AI Showcase", "View on AI Showcase")}
+                    <span className="font-normal text-white/75">{t(`« ${profile.showcaseName} »`, `“${profile.showcaseName}”`)}</span>
                   </a>
                 )}
                 {profile.demoUrl && (
@@ -111,7 +115,7 @@ export function AgentDetailDialog({
                     className={`${linkButton} border border-[var(--color-accent)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]`}
                   >
                     <PlayCircle className="h-3.5 w-3.5" aria-hidden />
-                    Ouvrir la démo
+                    {t("Ouvrir la démo", "Open the demo")}
                   </a>
                 )}
               </div>
@@ -119,7 +123,7 @@ export function AgentDetailDialog({
 
             {percentCriteria.length > 0 && (
               <section>
-                <h3 className={sectionTitle}>Maturité</h3>
+                <h3 className={sectionTitle}>{t("Maturité", "Maturity")}</h3>
                 <ul className="mt-2 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
                   {percentCriteria.map((c) => {
                     const value = Number(row[c.key])
@@ -127,7 +131,7 @@ export function AgentDetailDialog({
                     return (
                       <li key={c.key}>
                         <div className="flex items-baseline justify-between text-sm">
-                          <span>{c.label}</span>
+                          <span>{term(c.label)}</span>
                           <span className="font-semibold">{known ? `${value}%` : "—"}</span>
                         </div>
                         <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--color-accent-soft)]">
@@ -150,12 +154,12 @@ export function AgentDetailDialog({
                   const value = row[c.key]
                   return (
                     <div key={c.key} className="rounded-xl bg-[var(--color-bg)] px-3 py-2.5">
-                      <dt className="text-[11px] leading-tight text-[var(--color-text-muted)]">{c.label}</dt>
+                      <dt className="text-[11px] leading-tight text-[var(--color-text-muted)]">{term(c.label)}</dt>
                       <dd className="mt-1 text-sm font-semibold">
                         {isBadge && value ? (
-                          <Badge label={formatCellValue(c, value)} color={getOption(c, value)?.color ?? "neutral"} />
+                          <Badge label={formatCellValue(c, value, lang)} color={getOption(c, value)?.color ?? "neutral"} />
                         ) : (
-                          formatCellValue(c, value)
+                          formatCellValue(c, value, lang)
                         )}
                       </dd>
                     </div>
@@ -169,7 +173,7 @@ export function AgentDetailDialog({
                 <section className="flex flex-wrap gap-x-8 gap-y-3">
                   {profile.owner && (
                     <div>
-                      <h3 className={sectionTitle}>Porteur</h3>
+                      <h3 className={sectionTitle}>{t("Porteur", "Owner")}</h3>
                       <p className="mt-1.5 flex items-center gap-2 text-sm font-medium">
                         <OwnerAvatar name={profile.owner} />
                         {profile.owner}
@@ -185,7 +189,7 @@ export function AgentDetailDialog({
                   {profile.team.length > 0 && (
                     <div className="min-w-0 basis-full">
                       <h3 className={`${sectionTitle} flex items-center gap-1.5`}>
-                        <Users className="h-3.5 w-3.5" aria-hidden /> Équipe
+                        <Users className="h-3.5 w-3.5" aria-hidden /> {t("Équipe", "Team")}
                       </h3>
                       <p className="mt-1.5 text-sm text-[var(--color-text)]">{profile.team.join(" · ")}</p>
                     </div>
@@ -195,7 +199,7 @@ export function AgentDetailDialog({
                 <div className="grid gap-5 sm:grid-cols-2">
                   {profile.done.length > 0 && (
                     <section>
-                      <h3 className={sectionTitle}>Réalisé</h3>
+                      <h3 className={sectionTitle}>{t("Réalisé", "Done")}</h3>
                       <ul className="mt-2 space-y-1.5 text-sm">
                         {profile.done.map((item) => (
                           <li key={item} className="flex gap-2">
@@ -208,7 +212,7 @@ export function AgentDetailDialog({
                   )}
                   {profile.next.length > 0 && (
                     <section>
-                      <h3 className={sectionTitle}>Prochaines étapes</h3>
+                      <h3 className={sectionTitle}>{t("Prochaines étapes", "Next steps")}</h3>
                       <ul className="mt-2 space-y-1.5 text-sm">
                         {profile.next.map((item) => (
                           <li key={item} className="flex gap-2">
@@ -225,7 +229,7 @@ export function AgentDetailDialog({
                   <p className="flex items-start gap-2 rounded-xl border border-[var(--color-accent)]/25 bg-[var(--color-accent)]/[0.05] px-3.5 py-2.5 text-sm">
                     <Flag className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent)]" aria-hidden />
                     <span>
-                      <span className="font-semibold">Priorité : </span>
+                      <span className="font-semibold">{t("Priorité : ", "Priority: ")}</span>
                       {profile.priority}
                     </span>
                   </p>
@@ -234,7 +238,7 @@ export function AgentDetailDialog({
             )}
 
             <p className="text-xs text-[var(--color-text-muted)]">
-              Sources : fichier de pilotage IA4CYB et catalogue AI Showcase Cyber.
+              {t("Sources : fichier de pilotage IA4CYB et catalogue AI Showcase Cyber.", "Sources: AI4CYB steering file and AI Showcase Cyber catalogue.")}
             </p>
           </div>
         </>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
 import { BadgeCheck, Coins, GitBranch, Lock, ShieldCheck, UserCheck, type LucideIcon } from "lucide-react"
-import { AGENT_PRINCIPLES, type Principle } from "../../lib/pitch"
+import type { Principle } from "../../lib/pitch"
+import { pitchContent } from "../../lib/pitch.en"
+import { useI18n } from "../../i18n"
 
 const PRINCIPLE_ICONS: Record<Principle["icon"], LucideIcon> = {
   shield: ShieldCheck,
@@ -19,6 +21,8 @@ const ROTATE_MS = 6000
  * défilent seuls tant que personne n'en choisit un ; un clic sur un principe arrête le défilement.
  */
 export function AgentPrinciples() {
+  const { t, lang } = useI18n()
+  const AGENT_PRINCIPLES = pitchContent(lang).agentPrinciples
   const [active, setActive] = useState(0)
   const [auto, setAuto] = useState(true)
   const principle = AGENT_PRINCIPLES[active]
@@ -28,7 +32,7 @@ export function AgentPrinciples() {
     if (!auto) return
     const id = window.setTimeout(() => setActive((i) => (i + 1) % AGENT_PRINCIPLES.length), ROTATE_MS)
     return () => window.clearTimeout(id)
-  }, [auto, active])
+  }, [auto, active, AGENT_PRINCIPLES.length])
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
@@ -37,7 +41,7 @@ export function AgentPrinciples() {
           const ItemIcon = PRINCIPLE_ICONS[p.icon]
           const current = i === active
           return (
-            <li key={p.title}>
+            <li key={p.icon}>
               <button
                 type="button"
                 onClick={() => {
@@ -85,7 +89,7 @@ export function AgentPrinciples() {
             <Icon className="h-8 w-8" strokeWidth={1.75} aria-hidden />
           </span>
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-white/60">
-            Principe {active + 1} sur {AGENT_PRINCIPLES.length}
+            {t(`Principe ${active + 1} sur ${AGENT_PRINCIPLES.length}`, `Principle ${active + 1} of ${AGENT_PRINCIPLES.length}`)}
           </p>
           <h3 className="mt-2 text-2xl leading-tight font-semibold sm:text-3xl">{principle.title}</h3>
           <p className="mt-4 max-w-xl text-base text-white/80 sm:text-lg">{principle.description}</p>
