@@ -193,8 +193,8 @@ export function HomePage() {
           label={t("Utilisables en mission", "Usable in engagements")}
           value={String(metrics.ready)}
           sub={t(
-            `présentables ou déployables, sur ${metrics.agents} agents`,
-            `presentable or deployable, out of ${metrics.agents} agents`,
+            `utilisables en mission opérationnelle, sur ${metrics.agents} agents`,
+            `usable in live engagements, out of ${metrics.agents} agents`,
           )}
           icon={<Rocket className="h-[18px] w-[18px]" strokeWidth={1.75} />}
           trend={trendOf(snapshots, (s) => s.dashboard.ready)}

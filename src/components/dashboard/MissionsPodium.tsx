@@ -94,7 +94,7 @@ export function MissionsPodium({
                   style={{ width: `${(count / max) * 100}%`, background: i < 3 ? "var(--gradient-brand)" : "var(--color-accent)" }}
                 />
               </div>
-              <span className="w-24 shrink-0 whitespace-nowrap text-right text-sm font-semibold text-[var(--color-primary)]">
+              <span className="w-32 shrink-0 whitespace-nowrap text-right text-sm font-semibold text-[var(--color-primary)]">
                 {n(count, ["mission", "missions"], ["engagement", "engagements"])}
               </span>
             </div>
