@@ -1,5 +1,6 @@
 import type { DataRow, ReportTemplate } from "../../types"
 import { isClientReadyStatus } from "../../lib/fixedFormatImport"
+import { useI18n } from "../../i18n"
 
 /**
  * Met en avant les agents utilisables en mission chez un client (voir isClientReadyStatus) —
@@ -16,6 +17,7 @@ export function ClientReadyAgents({
   /** Ouvre la fiche de l'agent cliqué. */
   onSelect?: (row: DataRow) => void
 }) {
+  const { t } = useI18n()
   const statusCriterion = template.criteria.find((c) => c.key === template.statusKey)
   const labelCriterion = template.criteria.find((c) => c.role === "label")
   if (!statusCriterion || !labelCriterion) return null
@@ -26,10 +28,12 @@ export function ClientReadyAgents({
   return (
     <div className="print-break-avoid rounded-xl border border-[var(--color-accent)]/25 bg-[var(--color-accent)]/[0.04] p-5 shadow-sm">
       <div className="text-xs font-semibold uppercase tracking-wide text-[var(--color-accent)]">
-        Nos agents utilisables en mission opérationnelle ({matches.length})
+        {t("Nos agents utilisables en mission opérationnelle", "Our agents usable in live engagements")} ({matches.length})
       </div>
       {onSelect && (
-        <p className="no-print mt-1 text-xs text-[var(--color-text-muted)]">Cliquez sur un agent pour découvrir sa fiche.</p>
+        <p className="no-print mt-1 text-xs text-[var(--color-text-muted)]">
+          {t("Cliquez sur un agent pour découvrir sa fiche.", "Click an agent to view its profile.")}
+        </p>
       )}
       <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {matches.map((row) => (
@@ -38,7 +42,7 @@ export function ClientReadyAgents({
             key={row.__id}
             onClick={() => onSelect?.(row)}
             disabled={!onSelect}
-            title={onSelect ? "Découvrir l'agent" : undefined}
+            title={onSelect ? t("Découvrir l'agent", "Discover the agent") : undefined}
             className="flex items-center gap-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2.5 text-left shadow-sm transition-colors duration-200 enabled:hover:border-[var(--color-accent)]/50 enabled:hover:bg-[var(--color-accent-soft)]"
           >
             <span

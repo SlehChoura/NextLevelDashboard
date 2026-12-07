@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Check, Cloud, Code2, GitBranch, KeyRound, Laptop, Pause, Play, RotateCcw, Server, type LucideIcon } from "lucide-react"
-import { VIBE_CHAIN } from "../../lib/pitch"
+import { pitchContent } from "../../lib/pitch.en"
+import { useI18n } from "../../i18n"
 import { PathComparison } from "./PathComparison"
 import { DocsHub } from "./DocsHub"
 
@@ -22,6 +23,8 @@ const STEP_MS = 3200
  * de la communauté.
  */
 export function MakerChain() {
+  const { t, lang } = useI18n()
+  const VIBE_CHAIN = pitchContent(lang).vibeChain
   const [active, setActive] = useState(0)
   const [playing, setPlaying] = useState(false)
   const step = VIBE_CHAIN[active]
@@ -34,7 +37,7 @@ export function MakerChain() {
     }
     const next = window.setTimeout(() => setActive((i) => i + 1), STEP_MS)
     return () => window.clearTimeout(next)
-  }, [playing, active])
+  }, [playing, active, VIBE_CHAIN.length])
 
   function togglePlay() {
     if (!playing && active >= VIBE_CHAIN.length - 1) setActive(0)
@@ -49,7 +52,7 @@ export function MakerChain() {
       {/* Chaîne animée */}
       <div className="relative overflow-hidden rounded-[var(--radius-card)] p-6 text-white sm:p-8" style={{ background: "var(--color-primary)" }}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/70">La chaîne AI Makers, de l'idée à la mission</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/70">{t("La chaîne AI Makers, de l'idée à la mission", "The AI Makers chain, from idea to engagement")}</p>
           <div className="no-print flex gap-2">
             <button
               type="button"
@@ -57,7 +60,7 @@ export function MakerChain() {
               className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-energy)] px-4 py-1.5 text-xs font-semibold text-[var(--color-primary)]"
             >
               {playing ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}
-              {playing ? "Pause" : "Lancer l'animation"}
+              {playing ? t("Pause", "Pause") : t("Lancer l'animation", "Play animation")}
             </button>
             <button
               type="button"
@@ -66,7 +69,7 @@ export function MakerChain() {
                 setActive(0)
               }}
               className="inline-flex items-center gap-1.5 rounded-full border border-white/30 px-3 py-1.5 text-xs font-semibold text-white"
-              aria-label="Revenir au début"
+              aria-label={t("Revenir au début", "Back to start")}
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden />
             </button>
@@ -97,7 +100,7 @@ export function MakerChain() {
                     setActive(i)
                   }}
                   aria-current={current ? "step" : undefined}
-                  aria-label={`Étape ${i + 1} : ${s.title}`}
+                  aria-label={t(`Étape ${i + 1} : ${s.title}`, `Step ${i + 1}: ${s.title}`)}
                   className={`relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl border transition-all duration-300 ${
                     current
                       ? "pitch-glow scale-110 border-[var(--color-energy)] bg-[var(--color-energy)] text-[var(--color-primary)]"
@@ -121,7 +124,7 @@ export function MakerChain() {
           </div>
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
-              Étape {active + 1} / {VIBE_CHAIN.length}
+              {t("Étape", "Step")} {active + 1} / {VIBE_CHAIN.length}
             </p>
             <h3 className="mt-1 text-lg font-semibold">{step.title}</h3>
             <p className="mt-2 text-sm text-white/80">{step.description}</p>
@@ -134,7 +137,7 @@ export function MakerChain() {
             </div>
           </div>
           <div className="rounded-xl bg-[var(--color-energy)]/12 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-energy)]">Ce que ça vous garantit</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-energy)]">{t("Ce que ça vous garantit", "What it guarantees you")}</p>
             <p className="mt-2 text-sm font-medium text-white">{step.benefit}</p>
           </div>
         </div>

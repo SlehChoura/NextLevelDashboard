@@ -9,13 +9,14 @@ import { DemoGuide } from "../components/pitch/DemoGuide"
 import { useReportStore } from "../store/reportStore"
 import { usePilotageStore } from "../store/pilotageStore"
 import { dashboardMetrics } from "../lib/dashboardMetrics"
+import { useI18n } from "../i18n"
 
 const CHAPTERS = [
-  { id: "makers", label: "Des makers outillés", icon: Workflow },
-  { id: "principes", label: "Nos principes", icon: Compass },
-  { id: "industrialisation", label: "Industrialiser", icon: Factory },
-  { id: "agents", label: "Nos agents", icon: Bot },
-  { id: "demo", label: "Démo en direct", icon: PlayCircle },
+  { id: "makers", label: "Des makers outillés", labelEn: "Well-equipped makers", icon: Workflow },
+  { id: "principes", label: "Nos principes", labelEn: "Our principles", icon: Compass },
+  { id: "industrialisation", label: "Industrialiser", labelEn: "Industrialise", icon: Factory },
+  { id: "agents", label: "Nos agents", labelEn: "Our agents", icon: Bot },
+  { id: "demo", label: "Démo en direct", labelEn: "Live demo", icon: PlayCircle },
 ] as const
 
 type ChapterId = (typeof CHAPTERS)[number]["id"]
@@ -48,17 +49,18 @@ export function PitchPage() {
   const rootRef = useRef<HTMLDivElement>(null)
   const [activeChapter, setActiveChapter] = useState<ChapterId>("makers")
   const [fullscreen, setFullscreen] = useState(false)
+  const { t, lang } = useI18n()
 
   const report = useReportStore((s) => s.report)
   const consultants = usePilotageStore((s) => s.valueFor("consultants_vibe_coding"))
   const licences = usePilotageStore((s) => s.valueFor("licences_claude"))
   const metrics = dashboardMetrics(report)
   const stats: HeroStat[] = [
-    { value: metrics.agents, label: "agents développés par la communauté" },
-    { value: metrics.ready, label: "agents utilisables en mission opérationnelle" },
-    { value: metrics.missions, label: "missions réalisées avec nos agents" },
-    { value: consultants, label: "consultants formés au vibe coding" },
-    { value: licences, label: "makers équipés de Claude Code" },
+    { value: metrics.agents, label: t("agents développés par la communauté", "agents developed by the community") },
+    { value: metrics.ready, label: t("agents utilisables en mission opérationnelle", "agents usable in live engagements") },
+    { value: metrics.missions, label: t("missions réalisées avec nos agents", "engagements delivered with our agents") },
+    { value: consultants, label: t("consultants formés au vibe coding", "consultants trained in vibe coding") },
+    { value: licences, label: t("makers équipés de Claude Code", "makers equipped with Claude Code") },
   ]
 
   const goTo = useCallback((id: ChapterId) => {
@@ -118,7 +120,7 @@ export function PitchPage() {
 
         {/* Navigation entre chapitres, toujours visible pendant la présentation. */}
         <nav
-          aria-label="Chapitres du pitch"
+          aria-label={t("Chapitres du pitch", "Pitch chapters")}
           className="no-print sticky top-2 z-30 mt-6 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)]/90 p-1.5 shadow-[var(--shadow-card)] backdrop-blur"
         >
           <ol className="relative grid grid-cols-5">
@@ -142,7 +144,7 @@ export function PitchPage() {
                   >
                     <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
                     <span className="hidden lg:inline">
-                      {i + 1}. {c.label}
+                      {i + 1}. {lang === "en" ? c.labelEn : c.label}
                     </span>
                     <span className="lg:hidden">{i + 1}</span>
                   </button>
@@ -155,8 +157,11 @@ export function PitchPage() {
         <Chapter
           id="makers"
           index={1}
-          title="Des makers, et toute une chaîne de vibe coding sécurisée"
-          intro="Chez Wavestone Cybersécurité, les consultants conçoivent eux-mêmes leurs agents IA, sur une chaîne de vibe coding complète, sécurisée et documentée."
+          title={t("Des makers, et toute une chaîne de vibe coding sécurisée", "Makers, backed by a complete and secure vibe coding chain")}
+          intro={t(
+            "Chez Wavestone Cybersécurité, les consultants conçoivent eux-mêmes leurs agents IA, sur une chaîne de vibe coding complète, sécurisée et documentée.",
+            "At Wavestone Cybersecurity, consultants design their own AI agents, on a complete, secure and documented vibe coding chain.",
+          )}
         >
           <MakerChain />
         </Chapter>
@@ -164,8 +169,11 @@ export function PitchPage() {
         <Chapter
           id="principes"
           index={2}
-          title="Des principes communs à tous nos agents"
-          intro="Six règles de conception, les mêmes pour chaque agent, avant qu'il ne soit proposé en mission."
+          title={t("Des principes communs à tous nos agents", "Principles shared by all our agents")}
+          intro={t(
+            "Six règles de conception, les mêmes pour chaque agent, avant qu'il ne soit proposé en mission.",
+            "Six design rules, the same for every agent, before it is offered on an engagement.",
+          )}
         >
           <AgentPrinciples />
         </Chapter>
@@ -173,8 +181,11 @@ export function PitchPage() {
         <Chapter
           id="industrialisation"
           index={3}
-          title="Industrialiser nos agents, et les piloter"
-          intro="Un objectif chiffré, des critères exigeants et un suivi continu : chaque agent progresse sur une trajectoire mesurée."
+          title={t("Industrialiser nos agents, et les piloter", "Industrialising our agents, and steering them")}
+          intro={t(
+            "Un objectif chiffré, des critères exigeants et un suivi continu : chaque agent progresse sur une trajectoire mesurée.",
+            "A quantified objective, demanding criteria and continuous tracking: every agent progresses along a measured trajectory.",
+          )}
         >
           <IndustrialisationPilotage />
         </Chapter>
@@ -182,8 +193,11 @@ export function PitchPage() {
         <Chapter
           id="agents"
           index={4}
-          title="Des agents déjà au service de nos missions"
-          intro="Identité, conformité, audit, gestion de crise : un catalogue qui grandit chaque mois, avec des démos accessibles en direct."
+          title={t("Des agents déjà au service de nos missions", "Agents already serving our engagements")}
+          intro={t(
+            "Identité, conformité, audit, gestion de crise : un catalogue qui grandit chaque mois, avec des démos accessibles en direct.",
+            "Identity, compliance, audit, crisis management: a catalogue that grows every month, with demos available live.",
+          )}
         >
           <AgentsShowcase />
         </Chapter>
@@ -191,8 +205,11 @@ export function PitchPage() {
         <Chapter
           id="demo"
           index={5}
-          title="Place à la démo"
-          intro="Deux agents en action, fonctionnalité par fonctionnalité, et ce qu'ils changent pour vos équipes."
+          title={t("Place à la démo", "Over to the demo")}
+          intro={t(
+            "Deux agents en action, fonctionnalité par fonctionnalité, et ce qu'ils changent pour vos équipes.",
+            "Two agents in action, feature by feature, and what they change for your teams.",
+          )}
         >
           <DemoGuide />
         </Chapter>
@@ -200,8 +217,9 @@ export function PitchPage() {
         <section className="mt-16 overflow-hidden rounded-[28px] p-8 text-center text-white sm:p-12" style={{ background: "var(--gradient-brand)" }}>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">AI4CYB Makers</p>
           <p className="mx-auto mt-3 max-w-3xl text-2xl font-semibold sm:text-3xl">
-            L'expertise cyber de nos consultants, <span className="text-[var(--color-energy)]">démultipliée par des agents</span> conçus
-            pour vos enjeux.
+            {t("L'expertise cyber de nos consultants, ", "Our consultants' cyber expertise, ")}
+            <span className="text-[var(--color-energy)]">{t("démultipliée par des agents", "multiplied by agents")}</span>
+            {t(" conçus pour vos enjeux.", " designed for your challenges.")}
           </p>
           <div className="no-print mt-6 flex flex-wrap justify-center gap-3">
             <button
@@ -209,14 +227,14 @@ export function PitchPage() {
               onClick={() => goTo("agents")}
               className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-primary)]"
             >
-              Revoir les agents
+              {t("Revoir les agents", "Back to the agents")}
             </button>
             <button
               type="button"
               onClick={() => goTo("demo")}
               className="rounded-full border border-white/35 px-5 py-2.5 text-sm font-semibold text-white"
             >
-              Revoir les démos
+              {t("Revoir les démos", "Back to the demos")}
             </button>
           </div>
         </section>

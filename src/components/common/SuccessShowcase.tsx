@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import { ArrowRight, Trophy } from "lucide-react"
 import type { PilotageObjective } from "../../lib/pilotage"
-import { plural } from "../../lib/plural"
+import { useI18n } from "../../i18n"
 import { LineConcept } from "../ui/LineConcept"
 
 export interface UnlockedSuccess {
@@ -15,6 +15,7 @@ export interface UnlockedSuccess {
  * dégradé signature plutôt que noyés dans la liste des objectifs à poursuivre.
  */
 export function SuccessShowcase({ successes, total }: { successes: UnlockedSuccess[]; total: number }) {
+  const { t, n, objective: objectiveText } = useI18n()
   if (successes.length === 0) return null
   return (
     <section
@@ -29,10 +30,10 @@ export function SuccessShowcase({ successes, total }: { successes: UnlockedSucce
           className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-white/80"
         >
           <Trophy className="h-4 w-4 text-[var(--color-energy)]" aria-hidden />
-          Succès de la communauté
+          {t("Succès de la communauté", "Community achievements")}
         </h2>
         <p className="text-xs text-white/70">
-          <strong className="text-base font-semibold text-white">{successes.length}</strong> / {total} objectifs atteints
+          <strong className="text-base font-semibold text-white">{successes.length}</strong> / {total} {t("objectifs atteints", "objectives met")}
         </p>
       </div>
       <ul className="relative mt-4 grid gap-2.5 sm:grid-cols-2">
@@ -46,12 +47,12 @@ export function SuccessShowcase({ successes, total }: { successes: UnlockedSucce
               <Trophy className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
             </span>
             <span className="min-w-0">
-              <span className="block text-sm leading-snug font-medium">{objective.label}</span>
+              <span className="block text-sm leading-snug font-medium">{objectiveText(objective).label}</span>
               <span className="block text-xs text-white/70">
-                {current} / {target} {objective.unit}
+                {current} / {target} {objectiveText(objective).unit}
               </span>
               {current > target && objective.direction === "up" && (
-                <span className="block text-xs font-semibold text-[var(--color-energy)]">Cible dépassée</span>
+                <span className="block text-xs font-semibold text-[var(--color-energy)]">{t("Cible dépassée", "Target exceeded")}</span>
               )}
             </span>
           </li>
@@ -61,7 +62,11 @@ export function SuccessShowcase({ successes, total }: { successes: UnlockedSucce
         to="/pilotage"
         className="relative mt-4 inline-flex items-center gap-1 text-xs font-semibold text-white/85 hover:text-white hover:underline"
       >
-        {plural(total - successes.length, "objectif encore à débloquer", "objectifs encore à débloquer")}
+        {n(
+          total - successes.length,
+          ["objectif encore à débloquer", "objectifs encore à débloquer"],
+          ["objective still to unlock", "objectives still to unlock"],
+        )}
         <ArrowRight className="h-3.5 w-3.5" aria-hidden />
       </Link>
     </section>

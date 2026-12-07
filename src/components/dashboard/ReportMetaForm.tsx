@@ -1,4 +1,5 @@
 import type { ReportMeta } from "../../types"
+import { useI18n } from "../../i18n"
 
 export function ReportMetaForm({
   meta,
@@ -7,11 +8,16 @@ export function ReportMetaForm({
   meta: ReportMeta
   onChange: (patch: Partial<ReportMeta>) => void
 }) {
+  const { t } = useI18n()
   const fields: { key: keyof ReportMeta; label: string; placeholder: string }[] = [
-    { key: "title", label: "Titre du rapport", placeholder: "Ex. Reporting sécurité — Septembre 2026" },
-    { key: "client", label: "Client / entité", placeholder: "Ex. Acme Corp" },
-    { key: "author", label: "Auteur", placeholder: "Ex. Votre nom" },
-    { key: "period", label: "Période", placeholder: "Ex. Septembre 2026" },
+    {
+      key: "title",
+      label: t("Titre du rapport", "Report title"),
+      placeholder: t("Ex. Reporting sécurité — Septembre 2026", "E.g. Security reporting — September 2026"),
+    },
+    { key: "client", label: t("Client / entité", "Client / entity"), placeholder: t("Ex. Acme Corp", "E.g. Acme Corp") },
+    { key: "author", label: t("Auteur", "Author"), placeholder: t("Ex. Votre nom", "E.g. Your name") },
+    { key: "period", label: t("Période", "Period"), placeholder: t("Ex. Septembre 2026", "E.g. September 2026") },
   ]
 
   return (

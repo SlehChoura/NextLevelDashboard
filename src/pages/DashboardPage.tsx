@@ -19,6 +19,7 @@ import { AgentDetailDialog } from "../components/dashboard/AgentDetailDialog"
 import { InitiativesPipeline } from "../components/dashboard/InitiativesPipeline"
 import type { DataRow } from "../types"
 import { reviewEditorHandlers, type ImportDraft } from "../lib/aiTemplateEdit"
+import { useI18n } from "../i18n"
 
 type Mode = "view" | "edit"
 
@@ -33,6 +34,7 @@ export function DashboardPage() {
   const [selectedAgent, setSelectedAgent] = useState<DataRow | null>(null)
   const [searchParams] = useSearchParams()
   const section = searchParams.get("section")
+  const { t, term, lang } = useI18n()
 
   // Arrivée depuis une tuile de l'accueil (?section=missions|prets) : la section visée est amenée à l'écran.
   useEffect(() => {
@@ -58,10 +60,10 @@ export function DashboardPage() {
       {mode === "view" && (
         <div className="no-print mb-4 flex flex-wrap items-center justify-end gap-3">
           <Link to="/synthese" className="text-sm text-[var(--color-text-muted)] hover:underline">
-            Synthèse comité (PDF)
+            {t("Synthèse comité (PDF)", "Committee summary (PDF)")}
           </Link>
           <Link to="/donnees" className="text-sm text-[var(--color-text-muted)] hover:underline">
-            Mettre à jour les données
+            {t("Mettre à jour les données", "Update the data")}
           </Link>
           <button
             onClick={() => {
@@ -70,7 +72,7 @@ export function DashboardPage() {
             }}
             className="text-sm text-[var(--color-text-muted)] hover:underline"
           >
-            Modifier les données
+            {t("Modifier les données", "Edit the data")}
           </button>
         </div>
       )}
@@ -79,8 +81,8 @@ export function DashboardPage() {
         <AiReviewEditor
           template={editDraft.template}
           rows={editDraft.rows}
-          confirmLabel="Enregistrer les modifications"
-          discardLabel="Annuler"
+          confirmLabel={t("Enregistrer les modifications", "Save changes")}
+          discardLabel={t("Annuler", "Cancel")}
           {...reviewEditorHandlers(setEditDraft)}
           onConfirm={() => {
             updateData(editDraft.template, editDraft.rows, "edit")
@@ -105,10 +107,10 @@ export function DashboardPage() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <KpiCard label="Agents IA4CYB suivis" value={String(report.rows.length)} />
+            <KpiCard label={term("Agents IA4CYB suivis")} value={String(report.rows.length)} />
             {propaleCriterion && (
               <KpiCard
-                label={`Agents avec ${propaleCriterion.label.toLowerCase()}`}
+                label={t("Agents avec ", "Agents with a ") + term(propaleCriterion.label).toLowerCase()}
                 value={`${report.rows.filter((row) => hasPropaleType(String(row[propaleCriterion.key] ?? ""))).length} / ${report.rows.length}`}
               />
             )}
@@ -117,12 +119,12 @@ export function DashboardPage() {
                 type="button"
                 onClick={() => setIndustrialisedOpen(true)}
                 className="text-left transition hover:opacity-80"
-                aria-label="Voir la liste des agents industrialisés"
+                aria-label={t("Voir la liste des agents industrialisés", "View the list of industrialised agents")}
               >
                 <KpiCard
-                  label="Agents industrialisés"
+                  label={t("Agents industrialisés", "Industrialised agents")}
                   value={`${industrialised.length} / ${report.rows.length}`}
-                  sub="voir la liste →"
+                  sub={t("voir la liste →", "view the list →")}
                 />
               </button>
             )}
@@ -133,13 +135,13 @@ export function DashboardPage() {
                   const n = Number(row[c.key])
                   return Number.isFinite(n) ? sum + n : sum
                 }, 0)
-                return <KpiCard key={c.key} label={`${c.label} (total)`} value={String(total)} />
+                return <KpiCard key={c.key} label={`${term(c.label)} (total)`} value={String(total)} />
               }
               const avg = averageOfNumeric(report.rows, c.key)
               return (
                 <KpiCard
                   key={c.key}
-                  label={`${c.label} (moyenne)`}
+                  label={`${term(c.label)} (${t("moyenne", "average")})`}
                   value={avg === null ? "—" : `${Math.round(avg * 10) / 10}${c.type === "percent" ? "%" : ""}`}
                 />
               )
@@ -150,7 +152,7 @@ export function DashboardPage() {
 
           {report.rows.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[var(--color-border)] p-8 text-center text-sm text-[var(--color-text-muted)]">
-              Ce rapport ne contient aucune donnée pour le moment.
+              {t("Ce rapport ne contient aucune donnée pour le moment.", "This report contains no data yet.")}
             </div>
           ) : (
             <>
@@ -158,6 +160,8 @@ export function DashboardPage() {
                 {template.charts.map((chart) => {
                   const criterion = template.criteria.find((c) => c.key === chart.criterionKey)
                   if (!criterion) return null
+                  // Titre enregistré en français dans le modèle : reconstruit à partir du critère en anglais.
+                  const title = lang === "en" ? `Breakdown by ${term(criterion.label).toLowerCase()}` : chart.title
                   const isFocusedChart = focus?.criterionKey === criterion.key
                   const handleSelect = (entry: { key: string; label: string }) =>
                     setFocus(
@@ -169,7 +173,7 @@ export function DashboardPage() {
                     return (
                       <DistributionPieChart
                         key={chart.id}
-                        title={chart.title}
+                        title={title}
                         criterion={criterion}
                         rows={report.rows}
                         onSelect={handleSelect}
@@ -180,7 +184,7 @@ export function DashboardPage() {
                   return (
                     <DistributionBarChart
                       key={chart.id}
-                      title={chart.title}
+                      title={title}
                       criterion={criterion}
                       rows={report.rows}
                       onSelect={handleSelect}
@@ -192,7 +196,7 @@ export function DashboardPage() {
 
               {focus && labelCriterion && (
                 <CategoryFocus
-                  title={`${focus.criterionLabel} — ${focus.label}`}
+                  title={`${term(focus.criterionLabel)} — ${term(focus.label)}`}
                   labelCriterion={labelCriterion}
                   rows={report.rows.filter(
                     (row) => String(row[focus.criterionKey] ?? "").trim().toLowerCase() === focus.value,
@@ -203,13 +207,13 @@ export function DashboardPage() {
 
               <div className="flex items-center justify-between">
                 <div className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-                  Détail par agent
+                  {t("Détail par agent", "Details by agent")}
                 </div>
                 <button
                   onClick={() => setShowTable((v) => !v)}
                   className="no-print text-xs font-medium text-[var(--color-accent)] underline"
                 >
-                  {showTable ? "Masquer le tableau" : "Afficher le tableau"}
+                  {showTable ? t("Masquer le tableau", "Hide the table") : t("Afficher le tableau", "Show the table")}
                 </button>
               </div>
 

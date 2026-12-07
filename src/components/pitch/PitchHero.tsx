@@ -1,6 +1,7 @@
 import { ArrowDown, Maximize2, Minimize2 } from "lucide-react"
 import { CountUp } from "../ui/CountUp"
 import { LineConcept } from "../ui/LineConcept"
+import { useI18n } from "../../i18n"
 
 export interface HeroStat {
   value: number
@@ -22,6 +23,7 @@ export function PitchHero({
   onToggleFullscreen: () => void
   onStart: () => void
 }) {
+  const { t } = useI18n()
   return (
     <section
       className="relative overflow-hidden rounded-[28px] px-6 py-12 text-white shadow-[var(--shadow-raised)] sm:px-10 lg:px-14 lg:py-16"
@@ -37,14 +39,17 @@ export function PitchHero({
       <div className="relative max-w-3xl">
         <p className="anim-rise inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/85">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-energy)]" aria-hidden />
-          Wavestone Cybersécurité · AI4CYB Makers
+          {t("Wavestone Cybersécurité", "Wavestone Cybersecurity")} · AI4CYB Makers
         </p>
         <h1 className="anim-rise mt-5 text-3xl leading-tight font-semibold sm:text-5xl" style={{ ["--i" as string]: 1 }}>
-          Des consultants cyber qui fabriquent <span className="text-[var(--color-energy)]">leurs propres agents IA</span>.
+          {t("Des consultants cyber qui fabriquent ", "Cyber consultants who build ")}
+          <span className="text-[var(--color-energy)]">{t("leurs propres agents IA", "their own AI agents")}</span>.
         </h1>
         <p className="anim-rise mt-5 max-w-2xl text-base text-white/80 sm:text-lg" style={{ ["--i" as string]: 2 }}>
-          Une communauté de makers, une chaîne de développement industrielle et sécurisée, et des agents déjà utilisés
-          en mission chez nos clients.
+          {t(
+            "Une communauté de makers, une chaîne de développement industrielle et sécurisée, et des agents déjà utilisés en mission chez nos clients.",
+            "A community of makers, an industrial and secure development chain, and agents already used on engagements with our clients.",
+          )}
         </p>
 
         <div className="anim-rise mt-8 flex flex-wrap gap-3" style={{ ["--i" as string]: 3 }}>
@@ -53,7 +58,7 @@ export function PitchHero({
             onClick={onStart}
             className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-primary)] shadow-sm transition-transform duration-200 hover:-translate-y-0.5"
           >
-            Découvrir la communauté
+            {t("Découvrir la communauté", "Discover the community")}
             <ArrowDown className="h-4 w-4" aria-hidden />
           </button>
           <button
@@ -62,7 +67,7 @@ export function PitchHero({
             className="no-print inline-flex items-center gap-2 rounded-full border border-white/35 px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10"
           >
             {fullscreen ? <Minimize2 className="h-4 w-4" aria-hidden /> : <Maximize2 className="h-4 w-4" aria-hidden />}
-            {fullscreen ? "Quitter le plein écran" : "Mode présentation"}
+            {fullscreen ? t("Quitter le plein écran", "Exit full screen") : t("Mode présentation", "Presentation mode")}
           </button>
         </div>
       </div>

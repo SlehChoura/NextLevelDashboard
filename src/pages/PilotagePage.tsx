@@ -22,6 +22,8 @@ import {
   type PilotageOwner,
   type VisiblePilotageStatus,
 } from "../lib/pilotage"
+import { useI18n } from "../i18n"
+import { categoryLabel, ownerLabel, visibleStatusLabel } from "../i18n/shared"
 
 const CATEGORY_ICONS: Record<PilotageCategory, LucideIcon> = {
   competences: GraduationCap,
@@ -40,8 +42,8 @@ const PROGRESS_BAR_COLOR: Record<VisiblePilotageStatus, string> = {
   accelerate: "var(--color-warning)",
 }
 
-function formatNumber(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toLocaleString("fr-FR", { maximumFractionDigits: 1 })
+function formatNumber(value: number, locale: string): string {
+  return Number.isInteger(value) ? String(value) : value.toLocaleString(locale, { maximumFractionDigits: 1 })
 }
 
 function AchievementCard({
@@ -61,6 +63,8 @@ function AchievementCard({
   agentList?: { count: number; label: string; onOpen: () => void }
   onSave: (current: number, target: number) => void
 }) {
+  const { t, lang, locale, objective: objText } = useI18n()
+  const text = objText(objective)
   const [editing, setEditing] = useState(false)
   const [currentDraft, setCurrentDraft] = useState(String(current))
   const [targetDraft, setTargetDraft] = useState(String(target))
@@ -82,7 +86,7 @@ function AchievementCard({
     const nCurrent = parseNumber(currentDraft)
     const nTarget = parseNumber(targetDraft)
     if (nCurrent === null || nTarget === null) {
-      setDraftError("Saisissez un nombre pour la valeur actuelle et pour la cible.")
+      setDraftError(t("Saisissez un nombre pour la valeur actuelle et pour la cible.", "Enter a number for both the current value and the target."))
       return
     }
     onSave(nCurrent, nTarget)
@@ -99,26 +103,26 @@ function AchievementCard({
           </div>
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
-              {CATEGORY_LABELS[objective.category]}
+              {categoryLabel(objective.category, lang)}
             </p>
-            <h3 className="text-sm font-semibold text-[var(--color-text)]">{objective.label}</h3>
+            <h3 className="text-sm font-semibold text-[var(--color-text)]">{text.label}</h3>
           </div>
         </div>
         <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold whitespace-nowrap ${STATUS_BADGE_CLASS[status]}`}>
-          {VISIBLE_STATUS_LABELS[status]}
+          {visibleStatusLabel(status, lang)}
         </span>
       </div>
 
-      <p className="mt-3 text-sm text-[var(--color-text-muted)]">{objective.description}</p>
+      <p className="mt-3 text-sm text-[var(--color-text-muted)]">{text.description}</p>
 
       <div className="mt-4 flex items-end justify-between gap-4">
         <div>
-          <strong className="block text-2xl font-bold text-[var(--color-text)]">{formatNumber(current)}</strong>
-          <span className="text-xs text-[var(--color-text-muted)]">actuel · {objective.unit}</span>
+          <strong className="block text-2xl font-bold text-[var(--color-text)]">{formatNumber(current, locale)}</strong>
+          <span className="text-xs text-[var(--color-text-muted)]">{t("actuel", "current")} · {text.unit}</span>
         </div>
         <div className="text-right">
-          <strong className="block text-2xl font-bold text-[var(--color-text-muted)]">{formatNumber(target)}</strong>
-          <span className="text-xs text-[var(--color-text-muted)]">cible</span>
+          <strong className="block text-2xl font-bold text-[var(--color-text-muted)]">{formatNumber(target, locale)}</strong>
+          <span className="text-xs text-[var(--color-text-muted)]">{t("cible", "target")}</span>
         </div>
       </div>
 
@@ -134,9 +138,12 @@ function AchievementCard({
 
       {activeRevision && (
         <p className="mt-3 rounded-lg border border-[var(--color-warning)]/40 bg-[var(--color-warning)]/[0.06] px-2.5 py-1.5 text-xs text-[var(--color-text)]">
-          <span className="font-semibold text-[var(--color-warning)]">Cible révisée le {activeRevision.date}</span> :{" "}
-          {formatNumber(activeRevision.from)} → {formatNumber(activeRevision.to)}
-          {unlockedByRevision && " — objectif atteint grâce à cette révision"}
+          <span className="font-semibold text-[var(--color-warning)]">
+            {t("Cible révisée le", "Target revised on")} {activeRevision.date}
+          </span>
+          {t(" :", ":")}{" "}
+          {formatNumber(activeRevision.from, locale)} → {formatNumber(activeRevision.to, locale)}
+          {unlockedByRevision && t(" — objectif atteint grâce à cette révision", " — objective achieved thanks to this revision")}
         </p>
       )}
 
@@ -146,13 +153,13 @@ function AchievementCard({
           onClick={agentList.onOpen}
           className="mt-3 self-start text-xs font-medium text-[var(--color-accent)] hover:underline"
         >
-          Voir les {agentList.count} {agentList.label} →
+          {t("Voir les", "See the")} {agentList.count} {agentList.label} →
         </button>
       )}
 
       <div className="mt-3 flex justify-between gap-4 text-xs">
-        <span className="text-[var(--color-text-muted)]">Responsable</span>
-        <span className="font-medium text-[var(--color-text)]">{OWNER_LABELS[objective.owner]}</span>
+        <span className="text-[var(--color-text-muted)]">{t("Responsable", "Owner")}</span>
+        <span className="font-medium text-[var(--color-text)]">{ownerLabel(objective.owner, lang)}</span>
       </div>
 
       <div className="mt-auto pt-4">
@@ -160,7 +167,7 @@ function AchievementCard({
           <div className="space-y-2 border-t border-[var(--color-border)] pt-3">
             <div className="flex items-center gap-2">
               <label className="flex-1 text-xs text-[var(--color-text-muted)]">
-                Valeur actuelle
+                {t("Valeur actuelle", "Current value")}
                 <input
                   type="number"
                   step="any"
@@ -171,7 +178,7 @@ function AchievementCard({
                 />
               </label>
               <label className="flex-1 text-xs text-[var(--color-text-muted)]">
-                Cible
+                {t("Cible", "Target")}
                 <input
                   type="number"
                   step="any"
@@ -192,7 +199,7 @@ function AchievementCard({
                 className="flex-1 rounded-full px-4 py-2 text-xs font-semibold text-white"
                 style={{ backgroundColor: "var(--color-accent)" }}
               >
-                Enregistrer
+                {t("Enregistrer", "Save")}
               </button>
               <button
                 onClick={() => {
@@ -201,7 +208,7 @@ function AchievementCard({
                 }}
                 className="flex-1 rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text)]"
               >
-                Annuler
+                {t("Annuler", "Cancel")}
               </button>
             </div>
           </div>
@@ -214,7 +221,7 @@ function AchievementCard({
             }}
             className="w-full rounded-lg border border-[var(--color-border)] py-1.5 text-xs font-medium text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
           >
-            Modifier la valeur ou la cible
+            {t("Modifier la valeur ou la cible", "Edit the value or target")}
           </button>
         )}
       </div>
@@ -227,6 +234,7 @@ export function PilotagePage() {
   const targets = usePilotageStore((s) => s.targets)
   const setValue = usePilotageStore((s) => s.setValue)
   const setTarget = usePilotageStore((s) => s.setTarget)
+  const { t, lang, locale, objective: objText } = useI18n()
 
 
   const [searchParams] = useSearchParams()
@@ -284,16 +292,26 @@ export function PilotagePage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
       <PageHeader
-        title="Vos succès à atteindre"
+        title={t("Vos succès à atteindre", "Your achievements to unlock")}
         description={
-        <>
-          Chaque objectif est un résultat concret à débloquer. Ajustez l'avancement et les cibles au fil de l'eau,
-          manuellement ou en{" "}
-          <Link to="/donnees" className="text-[var(--color-accent)] hover:underline">
-            mettant à jour les données
-          </Link>
-          .
-        </>
+        lang === "en" ? (
+          <>
+            Each objective is a concrete result to unlock. Adjust progress and targets as you go, manually or by{" "}
+            <Link to="/donnees" className="text-[var(--color-accent)] hover:underline">
+              updating the data
+            </Link>
+            .
+          </>
+        ) : (
+          <>
+            Chaque objectif est un résultat concret à débloquer. Ajustez l'avancement et les cibles au fil de l'eau,
+            manuellement ou en{" "}
+            <Link to="/donnees" className="text-[var(--color-accent)] hover:underline">
+              mettant à jour les données
+            </Link>
+            .
+          </>
+        )
         }
       />
 
@@ -302,24 +320,24 @@ export function PilotagePage() {
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4">
           <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
-            Succès débloqués
+            {t("Succès débloqués", "Achievements unlocked")}
           </p>
           <p className="mt-2 text-3xl font-bold text-[var(--color-success)]">{unlockedCount}</p>
-          <p className="mt-1 text-xs text-[var(--color-text-muted)]">objectifs atteints</p>
+          <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t("objectifs atteints", "objectives achieved")}</p>
         </div>
         <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4">
           <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
-            À accélérer
+            {t("À accélérer", "To accelerate")}
           </p>
           <p className="mt-2 text-3xl font-bold text-[var(--color-warning)]">{accelerateCount}</p>
-          <p className="mt-1 text-xs text-[var(--color-text-muted)]">objectifs restants</p>
+          <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t("objectifs restants", "objectives remaining")}</p>
         </div>
         <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4">
           <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
-            Avancement global
+            {t("Avancement global", "Overall progress")}
           </p>
           <p className="mt-2 text-3xl font-bold text-[var(--color-accent)]">{averageProgress}%</p>
-          <p className="mt-1 text-xs text-[var(--color-text-muted)]">progression moyenne</p>
+          <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t("progression moyenne", "average progress")}</p>
         </div>
       </div>
 
@@ -330,70 +348,70 @@ export function PilotagePage() {
           </div>
           <div className="flex-1">
             <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--color-accent)]">
-              Prochain succès à débloquer
+              {t("Prochain succès à débloquer", "Next achievement to unlock")}
             </p>
-            <h3 className="text-base font-semibold text-[var(--color-text)]">{nextSuccess.objective.label}</h3>
+            <h3 className="text-base font-semibold text-[var(--color-text)]">{objText(nextSuccess.objective).label}</h3>
             <p className="text-sm text-[var(--color-text-muted)]">
-              {formatNumber(nextSuccess.current)} / {formatNumber(nextSuccess.target)} {nextSuccess.objective.unit}
+              {formatNumber(nextSuccess.current, locale)} / {formatNumber(nextSuccess.target, locale)} {objText(nextSuccess.objective).unit}
             </p>
           </div>
           <div className="text-right">
             <strong className="block text-2xl font-bold text-[var(--color-accent)]">{nextSuccess.percent}%</strong>
-            <span className="text-xs text-[var(--color-text-muted)]">de la cible</span>
+            <span className="text-xs text-[var(--color-text-muted)]">{t("de la cible", "of target")}</span>
           </div>
         </div>
       )}
 
-      <h2 className="mt-10 text-lg font-semibold text-[var(--color-text)]">Objectifs du pilotage</h2>
+      <h2 className="mt-10 text-lg font-semibold text-[var(--color-text)]">{t("Objectifs du pilotage", "Steering objectives")}</h2>
 
       <div className="mt-5 flex flex-wrap items-end gap-3 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4">
         <label className="min-w-[160px] flex-1 text-xs">
           <span className="mb-1 block font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-            Catégorie
+            {t("Catégorie", "Category")}
           </span>
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as PilotageCategory | "all")}
             className="w-full rounded-lg border border-[var(--color-border)] px-2.5 py-2 text-sm"
           >
-            <option value="all">Toutes les catégories</option>
+            <option value="all">{t("Toutes les catégories", "All categories")}</option>
             {(Object.keys(CATEGORY_LABELS) as PilotageCategory[]).map((c) => (
               <option key={c} value={c}>
-                {CATEGORY_LABELS[c]}
+                {categoryLabel(c, lang)}
               </option>
             ))}
           </select>
         </label>
         <label className="min-w-[160px] flex-1 text-xs">
           <span className="mb-1 block font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-            Statut
+            {t("Statut", "Status")}
           </span>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as VisiblePilotageStatus | "all")}
             className="w-full rounded-lg border border-[var(--color-border)] px-2.5 py-2 text-sm"
           >
-            <option value="all">Tous les statuts</option>
+            <option value="all">{t("Tous les statuts", "All statuses")}</option>
             {(Object.keys(VISIBLE_STATUS_LABELS) as VisiblePilotageStatus[]).map((s) => (
               <option key={s} value={s}>
-                {VISIBLE_STATUS_LABELS[s]}
+                {visibleStatusLabel(s, lang)}
               </option>
             ))}
           </select>
         </label>
         <label className="min-w-[160px] flex-1 text-xs">
           <span className="mb-1 block font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-            Responsable
+            {t("Responsable", "Owner")}
           </span>
           <select
             value={ownerFilter}
             onChange={(e) => setOwnerFilter(e.target.value as PilotageOwner | "all")}
             className="w-full rounded-lg border border-[var(--color-border)] px-2.5 py-2 text-sm"
           >
-            <option value="all">Tous les responsables</option>
+            <option value="all">{t("Tous les responsables", "All owners")}</option>
             {(Object.keys(OWNER_LABELS) as PilotageOwner[]).map((o) => (
               <option key={o} value={o}>
-                {OWNER_LABELS[o]}
+                {ownerLabel(o, lang)}
               </option>
             ))}
           </select>
@@ -406,18 +424,24 @@ export function PilotagePage() {
           }}
           className="rounded-lg border border-[var(--color-border)] px-3 py-2 text-xs font-medium text-[var(--color-text)]"
         >
-          Réinitialiser
+          {t("Réinitialiser", "Reset")}
         </button>
       </div>
 
       <p className="mt-3 text-xs text-[var(--color-text-muted)]">
         <strong className="text-[var(--color-text)]">{filtered.length}</strong>{" "}
-        {filtered.length > 1 ? "objectifs affichés" : "objectif affiché"}
+        {lang === "en"
+          ? filtered.length === 1
+            ? "objective shown"
+            : "objectives shown"
+          : filtered.length > 1
+            ? "objectifs affichés"
+            : "objectif affiché"}
       </p>
 
       {filtered.length === 0 ? (
         <div className="mt-3 rounded-xl border border-dashed border-[var(--color-border)] p-10 text-center text-sm text-[var(--color-text-muted)]">
-          Aucun objectif ne correspond aux filtres sélectionnés.
+          {t("Aucun objectif ne correspond aux filtres sélectionnés.", "No objective matches the selected filters.")}
         </div>
       ) : (
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
@@ -430,7 +454,7 @@ export function PilotagePage() {
               revision={revisionOf(objective.id)}
               agentList={
                 objective.id === "agents_industrialises" && hasIndustrialisedColumn
-                  ? { count: industrialisedCount, label: "agents industrialisés", onOpen: () => setIndustrialisedOpen(true) }
+                  ? { count: industrialisedCount, label: t("agents industrialisés", "industrialised agents"), onOpen: () => setIndustrialisedOpen(true) }
                   : undefined
               }
               onSave={(newCurrent, newTarget) => {
@@ -444,7 +468,7 @@ export function PilotagePage() {
 
       {unlockedItems.length > 0 && (
         <div className="mt-10">
-          <h2 className="text-lg font-semibold text-[var(--color-text)]">Succès débloqués</h2>
+          <h2 className="text-lg font-semibold text-[var(--color-text)]">{t("Succès débloqués", "Achievements unlocked")}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             {unlockedItems.map(({ objective, current, target }) => (
               <div
@@ -453,10 +477,10 @@ export function PilotagePage() {
               >
                 <strong className="flex items-start gap-1.5 text-sm text-[var(--color-text)]">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-success)]" strokeWidth={2.5} aria-hidden />
-                  {objective.label}
+                  {objText(objective).label}
                 </strong>
                 <span className="text-xs text-[var(--color-text-muted)]">
-                  {formatNumber(current)} / {formatNumber(target)} {objective.unit}
+                  {formatNumber(current, locale)} / {formatNumber(target, locale)} {objText(objective).unit}
                 </span>
               </div>
             ))}

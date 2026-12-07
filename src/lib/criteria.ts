@@ -1,3 +1,5 @@
+import type { Lang } from "../i18n"
+import { translateTerm } from "../i18n/terms"
 import type { Criterion, CriterionOption, DataRow, ReportTemplate } from "../types"
 import { normalizeText, parseNumber } from "./cellParsing"
 
@@ -16,26 +18,30 @@ export function getOption(criterion: Criterion, rawValue: unknown): CriterionOpt
   )
 }
 
-export function formatCellValue(criterion: Criterion, rawValue: unknown): string {
+/**
+ * Valeur d'une cellule telle qu'affichée. Avec `lang` = "en", les libellés connus du fichier de suivi
+ * (statuts, Oui/Non…) sont traduits et les dates suivent le format britannique.
+ */
+export function formatCellValue(criterion: Criterion, rawValue: unknown, lang: Lang = "fr"): string {
   if (rawValue === null || rawValue === undefined || rawValue === "") return "—"
   if (criterion.type === "select" || criterion.type === "severity" || criterion.type === "status") {
-    return getOption(criterion, rawValue)?.label ?? String(rawValue)
+    return translateTerm(getOption(criterion, rawValue)?.label ?? String(rawValue), lang)
   }
   if (criterion.type === "percent") {
     const n = Number(rawValue)
     return Number.isFinite(n) ? `${n}%` : String(rawValue)
   }
   if (criterion.type === "date") {
-    return formatDateValue(rawValue)
+    return formatDateValue(rawValue, lang === "en" ? "en-GB" : "fr-FR")
   }
   return String(rawValue)
 }
 
-export function formatDateValue(rawValue: unknown): string {
+export function formatDateValue(rawValue: unknown, locale: string = "fr-FR"): string {
   if (rawValue === null || rawValue === undefined || rawValue === "") return "—"
   const d = new Date(String(rawValue))
   if (Number.isNaN(d.getTime())) return String(rawValue)
-  return d.toLocaleDateString("fr-FR")
+  return d.toLocaleDateString(locale)
 }
 
 /** Regroupe les lignes par valeur d'un critère et compte les occurrences non vides. */

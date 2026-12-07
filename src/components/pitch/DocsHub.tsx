@@ -1,5 +1,7 @@
 import { BookOpen, Bot, Coins, Compass, KeyRound, Layers, Lock, Rocket, ShieldCheck, type LucideIcon } from "lucide-react"
-import { communityDocUrl, COMMUNITY_DOCS, type CommunityDoc } from "../../lib/pitch"
+import { communityDocUrl, type CommunityDoc } from "../../lib/pitch"
+import { pitchContent } from "../../lib/pitch.en"
+import { useI18n } from "../../i18n"
 import { CountUp } from "../ui/CountUp"
 
 const DOC_ICONS: Record<CommunityDoc["icon"], LucideIcon> = {
@@ -18,6 +20,8 @@ const DOC_ICONS: Record<CommunityDoc["icon"], LucideIcon> = {
  * tuile par guide (le détail apparaît au survol, le clic ouvre le guide sur le site interne).
  */
 export function DocsHub() {
+  const { t, lang } = useI18n()
+  const COMMUNITY_DOCS = pitchContent(lang).communityDocs
   return (
     <div className="relative flex flex-col overflow-hidden rounded-[var(--radius-card)] p-6 text-white shadow-[var(--shadow-card)]" style={{ background: "var(--gradient-brand)" }}>
       <div
@@ -30,8 +34,8 @@ export function DocsHub() {
           <CountUp value={COMMUNITY_DOCS.length} />
         </span>
         <div>
-          <p className="text-lg leading-tight font-semibold">guides pour une communauté entièrement documentée</p>
-          <p className="mt-1 text-sm text-white/70">De l'installation du poste à l'agent utilisé en mission.</p>
+          <p className="text-lg leading-tight font-semibold">{t("guides pour une communauté entièrement documentée", "guides for a fully documented community")}</p>
+          <p className="mt-1 text-sm text-white/70">{t("De l'installation du poste à l'agent utilisé en mission.", "From workstation setup to the agent used on engagements.")}</p>
         </div>
       </div>
 
@@ -44,7 +48,7 @@ export function DocsHub() {
                 href={communityDocUrl(doc)}
                 target="_blank"
                 rel="noopener noreferrer"
-                title={`${doc.title} : ${doc.description}`}
+                title={t(`${doc.title} : ${doc.description}`, `${doc.title}: ${doc.description}`)}
                 className="group flex h-full flex-col items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] px-2 py-5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-energy)]/60 hover:bg-white/[0.14]"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[var(--color-energy)] transition-transform duration-300 group-hover:scale-110">
@@ -59,7 +63,7 @@ export function DocsHub() {
 
       <p className="relative mt-4 flex items-center gap-1.5 text-[11px] text-white/60">
         <Lock className="h-3 w-3" aria-hidden />
-        Site interne de la communauté, accessible aux consultants Wavestone
+        {t("Site interne de la communauté, accessible aux consultants Wavestone", "Internal community website, open to Wavestone consultants")}
       </p>
     </div>
   )

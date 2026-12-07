@@ -1,4 +1,5 @@
 import type { Criterion, CriterionRole, CriterionType, DataRow, ReportTemplate } from "../../types"
+import { useI18n } from "../../i18n"
 
 const TYPE_LABELS: Record<CriterionType, string> = {
   text: "Texte",
@@ -9,11 +10,27 @@ const TYPE_LABELS: Record<CriterionType, string> = {
   severity: "Sévérité",
   status: "Statut",
 }
+const TYPE_LABELS_EN: Record<CriterionType, string> = {
+  text: "Text",
+  number: "Number",
+  percent: "Percentage",
+  date: "Date",
+  select: "List (options)",
+  severity: "Severity",
+  status: "Status",
+}
 
 const ROLE_LABELS: Record<CriterionRole, string> = {
   label: "Identifiant de ligne",
   dimension: "Dimension (regroupement)",
   metric: "Métrique (moyenne)",
+  date: "Date",
+  info: "Information",
+}
+const ROLE_LABELS_EN: Record<CriterionRole, string> = {
+  label: "Row identifier",
+  dimension: "Dimension (grouping)",
+  metric: "Metric (average)",
   date: "Date",
   info: "Information",
 }
@@ -29,6 +46,7 @@ function Cell({
   row: DataRow
   onChange: (value: string) => void
 }) {
+  const { term } = useI18n()
   const value = row[criterion.key]
   const valueStr = String(value ?? "")
 
@@ -45,7 +63,7 @@ function Cell({
         <option value="">—</option>
         {displayOptions.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {term(o.label)}
           </option>
         ))}
       </select>
@@ -66,8 +84,8 @@ export function AiReviewEditor({
   template,
   rows,
   summary,
-  confirmLabel = "Confirmer et générer le dashboard",
-  discardLabel = "Recommencer",
+  confirmLabel,
+  discardLabel,
   confirmDisabled = false,
   onUpdateCriterion,
   onRemoveCriterion,
@@ -96,26 +114,32 @@ export function AiReviewEditor({
   onConfirm: () => void
   onDiscard: () => void
 }) {
+  const { t, term, lang, n } = useI18n()
   const statusEligible = template.criteria.filter((c) => BADGE_TYPES.includes(c.type))
+  const typeLabels = lang === "en" ? TYPE_LABELS_EN : TYPE_LABELS
+  const roleLabels = lang === "en" ? ROLE_LABELS_EN : ROLE_LABELS
 
   return (
     <div className="mt-4 space-y-4">
       {summary && (
         <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4 text-sm">
-          <p className="font-medium text-[var(--color-text)]">Import du fichier</p>
+          <p className="font-medium text-[var(--color-text)]">{t("Import du fichier", "File import")}</p>
           <p className="mt-1 text-[var(--color-text-muted)]">{summary}</p>
         </div>
       )}
 
       <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-[var(--color-text)]">Vérifiez les critères détectés</h2>
+          <h2 className="text-sm font-semibold text-[var(--color-text)]">{t("Vérifiez les critères détectés", "Check the detected criteria")}</h2>
           <button onClick={onAddCriterion} className="text-xs font-medium text-[var(--color-accent)] underline">
-            + Ajouter un critère
+            + {t("Ajouter un critère", "Add a criterion")}
           </button>
         </div>
         <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-          Corrigez tout critère mal détecté (libellé, type, rôle) avant de générer le dashboard.
+          {t(
+            "Corrigez tout critère mal détecté (libellé, type, rôle) avant de générer le dashboard.",
+            "Correct any wrongly detected criterion (label, type, role) before generating the dashboard.",
+          )}
         </p>
 
         <div className="mt-3 space-y-2">
@@ -134,7 +158,7 @@ export function AiReviewEditor({
                 onChange={(e) => onUpdateCriterion(c.key, { type: e.target.value as CriterionType })}
                 className="rounded-lg border border-[var(--color-border)] px-2 py-1 text-xs text-[var(--color-text)]"
               >
-                {Object.entries(TYPE_LABELS).map(([value, label]) => (
+                {Object.entries(typeLabels).map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
                   </option>
@@ -145,7 +169,7 @@ export function AiReviewEditor({
                 onChange={(e) => onUpdateCriterion(c.key, { role: e.target.value as CriterionRole })}
                 className="rounded-lg border border-[var(--color-border)] px-2 py-1 text-xs text-[var(--color-text)]"
               >
-                {Object.entries(ROLE_LABELS).map(([value, label]) => (
+                {Object.entries(roleLabels).map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
                   </option>
@@ -155,26 +179,26 @@ export function AiReviewEditor({
                 onClick={() => onRemoveCriterion(c.key)}
                 className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-danger)]"
               >
-                Supprimer
+                {t("Supprimer", "Remove")}
               </button>
             </div>
           ))}
           {template.criteria.length === 0 && (
-            <p className="text-xs text-[var(--color-text-muted)]">Aucun critère. Ajoutez-en au moins un.</p>
+            <p className="text-xs text-[var(--color-text-muted)]">{t("Aucun critère. Ajoutez-en au moins un.", "No criteria. Add at least one.")}</p>
           )}
         </div>
 
         <label className="mt-3 block text-sm text-[var(--color-text)]">
-          Critère utilisé pour la synthèse globale (RAG)
+          {t("Critère utilisé pour la synthèse globale (RAG)", "Criterion used for the overall summary (RAG)")}
           <select
             value={template.statusKey ?? ""}
             onChange={(e) => onSetStatusKey(e.target.value || undefined)}
             className="mt-1 w-full rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text)]"
           >
-            <option value="">Aucun</option>
+            <option value="">{t("Aucun", "None")}</option>
             {statusEligible.map((c) => (
               <option key={c.key} value={c.key}>
-                {c.label}
+                {term(c.label)}
               </option>
             ))}
           </select>
@@ -184,14 +208,17 @@ export function AiReviewEditor({
       <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-[var(--color-text)]">
-            Vérifiez les données ({rows.length} ligne{rows.length > 1 ? "s" : ""})
+            {t("Vérifiez les données", "Check the data")} ({n(rows.length, ["ligne", "lignes"], ["row", "rows"])})
           </h2>
           <button onClick={onAddRow} className="text-xs font-medium text-[var(--color-accent)] underline">
-            + Ajouter une ligne
+            + {t("Ajouter une ligne", "Add a row")}
           </button>
         </div>
         <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-          Supprimez les lignes qui ne sont pas des éléments réels et corrigez les valeurs erronées.
+          {t(
+            "Supprimez les lignes qui ne sont pas des éléments réels et corrigez les valeurs erronées.",
+            "Remove the rows that are not real items and correct any wrong values.",
+          )}
         </p>
 
         <div className="mt-3 overflow-x-auto">
@@ -200,7 +227,7 @@ export function AiReviewEditor({
               <tr className="text-[var(--color-text-muted)]">
                 {template.criteria.map((c) => (
                   <th key={c.key} className="border-b border-[var(--color-border)] px-2 py-1.5 font-medium">
-                    {c.label}
+                    {term(c.label)}
                   </th>
                 ))}
                 <th className="border-b border-[var(--color-border)] px-2 py-1.5" />
@@ -217,7 +244,7 @@ export function AiReviewEditor({
                   <td className="border-b border-[var(--color-border)] px-2 py-1">
                     <button
                       onClick={() => onRemoveRow(row.__id)}
-                      title="Supprimer cette ligne"
+                      title={t("Supprimer cette ligne", "Remove this row")}
                       className="text-[var(--color-text-muted)] hover:text-[var(--color-danger)]"
                     >
                       ✕
@@ -228,7 +255,7 @@ export function AiReviewEditor({
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={template.criteria.length + 1} className="px-2 py-4 text-center text-[var(--color-text-muted)]">
-                    Aucune ligne.
+                    {t("Aucune ligne.", "No rows.")}
                   </td>
                 </tr>
               )}
@@ -242,7 +269,7 @@ export function AiReviewEditor({
           onClick={onDiscard}
           className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-medium text-[var(--color-text)]"
         >
-          {discardLabel}
+          {discardLabel ?? t("Recommencer", "Start again")}
         </button>
         <button
           onClick={onConfirm}
@@ -250,7 +277,7 @@ export function AiReviewEditor({
           className="rounded-full px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
           style={{ backgroundColor: "var(--color-accent)" }}
         >
-          {confirmLabel}
+          {confirmLabel ?? t("Confirmer et générer le dashboard", "Confirm and generate the dashboard")}
         </button>
       </div>
     </div>

@@ -2,23 +2,26 @@ import type { Criterion, DataRow } from "../../types"
 import { countByCriterion } from "../../lib/criteria"
 import { colorFor } from "../../lib/chartColors"
 import { Card, CardTitle } from "../ui/Card"
+import { useI18n } from "../../i18n"
 
 /**
  * Répartition des agents par statut : barre empilée (segments séparés par un filet blanc) et
  * légende détaillée, chaque statut nommé, compté et en pourcentage.
  */
 export function RagSummary({ criterion, rows, bare = false }: { criterion: Criterion; rows: DataRow[]; bare?: boolean }) {
-  const counts = countByCriterion(rows, criterion)
+  const { t, term } = useI18n()
+  const counts = countByCriterion(rows, criterion).map((c) => ({ ...c, label: term(c.label) }))
+  const criterionLabel = term(criterion.label)
   const total = rows.length
   if (total === 0) return null
 
   const content = (
     <>
-      <div className="mt-4 flex h-3 w-full gap-[2px] overflow-hidden rounded-full" role="img" aria-label={`Répartition par ${criterion.label.toLowerCase()}`}>
+      <div className="mt-4 flex h-3 w-full gap-[2px] overflow-hidden rounded-full" role="img" aria-label={t("Répartition par ", "Breakdown by ") + criterionLabel.toLowerCase()}>
         {counts.map((c, i) => (
           <div
             key={c.key}
-            title={`${c.label} : ${c.count}`}
+            title={`${c.label}${t(" : ", ": ")}${c.count}`}
             className="h-full first:rounded-l-full last:rounded-r-full"
             style={{ width: `${(c.count / total) * 100}%`, backgroundColor: colorFor(c.color, i) }}
           />
@@ -39,7 +42,9 @@ export function RagSummary({ criterion, rows, bare = false }: { criterion: Crite
   if (bare) return content
   return (
     <Card className="p-5">
-      <CardTitle>Répartition — {criterion.label}</CardTitle>
+      <CardTitle>
+        {t("Répartition", "Breakdown")} — {criterionLabel}
+      </CardTitle>
       {content}
     </Card>
   )
