@@ -10,6 +10,7 @@ import {
 import type { Criterion, DataRow } from "../../types"
 import { countByCriterion } from "../../lib/criteria"
 import { colorFor } from "../../lib/chartColors"
+import { useI18n } from "../../i18n"
 
 export function DistributionBarChart({
   title,
@@ -25,7 +26,8 @@ export function DistributionBarChart({
   onSelect?: (entry: { key: string; label: string }) => void
   selectedKey?: string
 }) {
-  const data = countByCriterion(rows, criterion)
+  const { t, term } = useI18n()
+  const data = countByCriterion(rows, criterion).map((d) => ({ ...d, label: term(d.label) }))
 
   if (data.length === 0) return null
 
@@ -33,7 +35,7 @@ export function DistributionBarChart({
     <div className="print-break-avoid rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4">
       <div className="text-sm font-medium text-[var(--color-text)]">{title}</div>
       {onSelect && (
-        <div className="text-xs text-[var(--color-text-muted)]">Cliquez sur une barre pour voir le détail</div>
+        <div className="text-xs text-[var(--color-text-muted)]">{t("Cliquez sur une barre pour voir le détail", "Click a bar to see the details")}</div>
       )}
       <div className="mt-2 h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
@@ -56,6 +58,7 @@ export function DistributionBarChart({
             />
             <Bar
               dataKey="count"
+              name={t("Nombre d'agents", "Number of agents")}
               radius={[4, 4, 0, 0]}
               isAnimationActive={false}
               onClick={onSelect ? (bar) => onSelect(bar.payload ?? bar) : undefined}

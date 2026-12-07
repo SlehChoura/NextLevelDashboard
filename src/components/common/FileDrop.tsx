@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent } from "react"
+import { useI18n } from "../../i18n"
 
 export function FileDrop({
   onFile,
@@ -9,6 +10,7 @@ export function FileDrop({
   accept: string
   hint: string
 }) {
+  const { t } = useI18n()
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
 
@@ -33,7 +35,7 @@ export function FileDrop({
       }`}
     >
       <p className="text-sm font-medium text-[var(--color-text)]">
-        Glissez-déposez un fichier ici, ou cliquez pour parcourir
+        {t("Glissez-déposez un fichier ici, ou cliquez pour parcourir", "Drag and drop a file here, or click to browse")}
       </p>
       <p className="mt-1 text-xs text-[var(--color-text-muted)]">{hint}</p>
       <input

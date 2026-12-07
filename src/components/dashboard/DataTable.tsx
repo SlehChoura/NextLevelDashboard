@@ -1,6 +1,7 @@
 import type { Criterion, DataRow, ReportTemplate } from "../../types"
 import { formatCellValue, getOption } from "../../lib/criteria"
 import { Badge } from "../common/Badge"
+import { useI18n } from "../../i18n"
 
 /**
  * Poids relatif de largeur de colonne selon le contenu : un libellé ou un badge de statut a
@@ -24,6 +25,7 @@ export function DataTable({
   /** Rend le nom de chaque ligne cliquable (ouvre la fiche de l'agent). */
   onSelect?: (row: DataRow) => void
 }) {
+  const { t, term, lang } = useI18n()
   const totalWeight = template.criteria.reduce((sum, c) => sum + widthWeight(c), 0) || 1
 
   return (
@@ -39,10 +41,10 @@ export function DataTable({
             {template.criteria.map((c) => (
               <th
                 key={c.key}
-                lang="fr"
+                lang={lang}
                 className="[hyphens:auto] break-words border-b border-[var(--color-border)] px-3 py-2 align-top text-xs font-medium uppercase"
               >
-                {c.label}
+                {term(c.label)}
               </th>
             ))}
           </tr>
@@ -56,7 +58,7 @@ export function DataTable({
                 return (
                   <td
                     key={c.key}
-                    lang="fr"
+                    lang={isBadgeType ? lang : "fr"}
                     className="[hyphens:auto] break-words border-b border-[var(--color-border)] px-3 py-2 align-top text-[var(--color-text)]"
                   >
                     {c.role === "label" && onSelect ? (
@@ -65,12 +67,12 @@ export function DataTable({
                         onClick={() => onSelect(row)}
                         className="text-left font-medium text-[var(--color-accent)] hover:underline"
                       >
-                        {formatCellValue(c, row[c.key])}
+                        {formatCellValue(c, row[c.key], lang)}
                       </button>
                     ) : isBadgeType && row[c.key] ? (
-                      <Badge label={formatCellValue(c, row[c.key])} color={option?.color ?? "neutral"} />
+                      <Badge label={formatCellValue(c, row[c.key], lang)} color={option?.color ?? "neutral"} />
                     ) : (
-                      formatCellValue(c, row[c.key])
+                      formatCellValue(c, row[c.key], lang)
                     )}
                   </td>
                 )
@@ -80,7 +82,7 @@ export function DataTable({
           {rows.length === 0 && (
             <tr>
               <td colSpan={template.criteria.length} className="px-3 py-6 text-center text-sm text-[var(--color-text-muted)]">
-                Aucune donnée.
+                {t("Aucune donnée.", "No data.")}
               </td>
             </tr>
           )}

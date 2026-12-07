@@ -1,3 +1,5 @@
+import { useI18n } from "../../i18n"
+
 /**
  * Mini-courbe d'évolution d'un chiffre au fil des mises à jour (une série, sans axe) : trait de
  * 2 px, dernier point marqué. Les valeurs et dates sont reprises dans le libellé accessible.
@@ -13,6 +15,7 @@ export function Sparkline({
   height?: number
   label: string
 }) {
+  const { t } = useI18n()
   if (points.length < 2) return null
   const values = points.map((p) => p.value)
   const min = Math.min(...values)
@@ -22,7 +25,7 @@ export function Sparkline({
   const y = (v: number) => (max === min ? height / 2 : height - pad - ((v - min) * (height - 2 * pad)) / (max - min))
   const d = points.map((p, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ")
   const last = points[points.length - 1]
-  const summary = points.map((p) => `${p.date.slice(8, 10)}/${p.date.slice(5, 7)} : ${p.value}`).join(", ")
+  const summary = points.map((p) => `${p.date.slice(8, 10)}/${p.date.slice(5, 7)}${t(" : ", ": ")}${p.value}`).join(", ")
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${label} — ${summary}`}>
       <title>{`${label} — ${summary}`}</title>

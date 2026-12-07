@@ -2,6 +2,7 @@ import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recha
 import type { Criterion, DataRow } from "../../types"
 import { countByCriterion } from "../../lib/criteria"
 import { colorFor } from "../../lib/chartColors"
+import { useI18n } from "../../i18n"
 
 export function DistributionPieChart({
   title,
@@ -17,7 +18,8 @@ export function DistributionPieChart({
   onSelect?: (entry: { key: string; label: string }) => void
   selectedKey?: string
 }) {
-  const data = countByCriterion(rows, criterion)
+  const { t, term } = useI18n()
+  const data = countByCriterion(rows, criterion).map((d) => ({ ...d, label: term(d.label) }))
 
   if (data.length === 0) return null
 
@@ -25,7 +27,7 @@ export function DistributionPieChart({
     <div className="print-break-avoid rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4">
       <div className="text-sm font-medium text-[var(--color-text)]">{title}</div>
       {onSelect && (
-        <div className="text-xs text-[var(--color-text-muted)]">Cliquez sur une part pour voir le détail</div>
+        <div className="text-xs text-[var(--color-text-muted)]">{t("Cliquez sur une part pour voir le détail", "Click a slice to see the details")}</div>
       )}
       <div className="mt-2 h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">

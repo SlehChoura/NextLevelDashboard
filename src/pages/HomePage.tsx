@@ -19,9 +19,10 @@ import { useActionsStore } from "../store/actionsStore"
 import { useHistoryStore } from "../store/historyStore"
 import { dashboardMetrics, industrialisedAgents } from "../lib/dashboardMetrics"
 import { latestDiff, shortDate, type Snapshot } from "../lib/history"
-import { ACTION_STATUS_LABELS, isLate, openActionsByDueDate, todayIso, type ActionStatus } from "../lib/actions"
+import { isLate, openActionsByDueDate, todayIso, type ActionStatus } from "../lib/actions"
+import { useI18n } from "../i18n"
+import { actionStatusLabel, categoryLabel } from "../i18n/shared"
 import {
-  CATEGORY_LABELS,
   computeStatus,
   PILOTAGE_OBJECTIVES,
   progressPercent,
@@ -55,6 +56,7 @@ export function HomePage() {
   const diff = latestDiff(snapshots)
   const lastUpdate = useLastDataUpdate()
   const [industrialisedOpen, setIndustrialisedOpen] = useState(false)
+  const { t, n, lang, locale, date, objective: objectiveText } = useI18n()
 
   const computed = PILOTAGE_OBJECTIVES.map((objective) => {
     const current = values[objective.id] ?? objective.defaultCurrent
@@ -104,14 +106,25 @@ export function HomePage() {
           style={{ maskImage: "linear-gradient(to right, transparent 0%, transparent 60%, black 90%)" }}
         />
         <div className="relative max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/70">Gouvernance IA4CYB</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/70">{t("Gouvernance IA4CYB", "AI4CYB governance")}</p>
           <h1 className="mt-2 text-3xl leading-tight font-semibold tracking-tight sm:text-[40px]">
-            Nos agents IA, de l'idée à l'<span className="text-[var(--color-energy)]">impact</span>
+            {t("Nos agents IA, de l'idée à l'", "Our AI agents, from idea to ")}
+            <span className="text-[var(--color-energy)]">impact</span>
           </h1>
           <p className="mt-3 text-sm text-white/80 sm:text-base">
-            {metrics.agents} agents suivis, dont {metrics.ready} utilisables en mission opérationnelle et {industrialisedCount}{" "}
-            industrialisés · {metrics.missions} missions réalisées · {plural(unlockedCount, "succès débloqué", "succès débloqués")} sur{" "}
-            {computed.length} objectifs.
+            {lang === "en" ? (
+              <>
+                {n(metrics.agents, ["", ""], ["agent", "agents"])} tracked, including {metrics.ready} usable in live engagements and{" "}
+                {industrialisedCount} industrialised · {n(metrics.missions, ["", ""], ["engagement", "engagements"])} delivered ·{" "}
+                {n(unlockedCount, ["", ""], ["achievement unlocked", "achievements unlocked"])} out of {computed.length} objectives.
+              </>
+            ) : (
+              <>
+                {metrics.agents} agents suivis, dont {metrics.ready} utilisables en mission opérationnelle et {industrialisedCount}{" "}
+                industrialisés · {metrics.missions} missions réalisées · {plural(unlockedCount, "succès débloqué", "succès débloqués")}{" "}
+                sur {computed.length} objectifs.
+              </>
+            )}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
@@ -119,17 +132,17 @@ export function HomePage() {
               className="inline-flex items-center gap-2 rounded-full bg-[var(--color-energy)] px-5 py-2.5 text-sm font-semibold text-[var(--color-primary)] transition hover:brightness-95"
             >
               <FileText className="h-4 w-4" aria-hidden />
-              Synthèse comité
+              {t("Synthèse comité", "Committee summary")}
             </Link>
             <Link
               to="/dashboard"
               className="inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
             >
-              Explorer les agents
+              {t("Explorer les agents", "Explore the agents")}
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
             <Link to="/donnees" className="text-xs text-white/65 underline-offset-4 hover:text-white hover:underline">
-              Données au {formatDataDate(lastUpdate)}
+              {t("Données au", "Data as of")} {formatDataDate(lastUpdate, locale)}
             </Link>
           </div>
         </div>
@@ -138,9 +151,9 @@ export function HomePage() {
       {/* Chiffres clés */}
       <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
         <HeroKpi
-          label="Agents IA4CYB"
+          label={t("Agents IA4CYB", "AI4CYB agents")}
           value={String(metrics.agents)}
-          sub="agents suivis dans le portefeuille"
+          sub={t("agents suivis dans le portefeuille", "agents tracked in the portfolio")}
           icon={<Bot className="h-[18px] w-[18px]" strokeWidth={1.75} />}
           trend={trendOf(snapshots, (s) => s.dashboard.agents)}
           delta={dashboardDelta("Agents IA4CYB suivis")}
@@ -148,24 +161,27 @@ export function HomePage() {
         />
         {industrialised && (
           <HeroKpi
-            label="Agents industrialisés"
+            label={t("Agents industrialisés", "Industrialised agents")}
             value={String(industrialised.current)}
-            sub={`cible : ${industrialised.target} agents`}
+            sub={t(`cible : ${industrialised.target} agents`, `target: ${industrialised.target} agents`)}
             icon={<Factory className="h-[18px] w-[18px]" strokeWidth={1.75} />}
             trend={trendOf(snapshots, (s) => s.values.agents_industrialises)}
             progress={{ current: industrialised.current, target: industrialised.target }}
             delta={industrialisedChange ? { value: industrialisedChange.to - industrialisedChange.from, since } : undefined}
             onClick={() => setIndustrialisedOpen(true)}
-            actionLabel="Voir la liste des agents"
+            actionLabel={t("Voir la liste des agents", "View the list of agents")}
           />
         )}
         <HeroKpi
-          label="Missions réalisées"
+          label={t("Missions réalisées", "Engagements delivered")}
           value={String(metrics.missions)}
           sub={
             missionsWithAgents
-              ? `somme par agent · cible pilotage : ${missionsWithAgents.target} missions`
-              : "somme des missions par agent"
+              ? t(
+                  `somme par agent · cible pilotage : ${missionsWithAgents.target} missions`,
+                  `sum per agent · steering target: ${missionsWithAgents.target} engagements`,
+                )
+              : t("somme des missions par agent", "sum of engagements per agent")
           }
           icon={<Briefcase className="h-[18px] w-[18px]" strokeWidth={1.75} />}
           trend={trendOf(snapshots, (s) => s.dashboard.missions)}
@@ -174,9 +190,12 @@ export function HomePage() {
           to="/dashboard?section=missions"
         />
         <HeroKpi
-          label="Utilisables en mission"
+          label={t("Utilisables en mission", "Usable in engagements")}
           value={String(metrics.ready)}
-          sub={`présentables ou déployables, sur ${metrics.agents} agents`}
+          sub={t(
+            `présentables ou déployables, sur ${metrics.agents} agents`,
+            `presentable or deployable, out of ${metrics.agents} agents`,
+          )}
           icon={<Rocket className="h-[18px] w-[18px]" strokeWidth={1.75} />}
           trend={trendOf(snapshots, (s) => s.dashboard.ready)}
           delta={dashboardDelta("Agents utilisables en mission")}
@@ -191,18 +210,18 @@ export function HomePage() {
             icon={<Bot className="h-4 w-4" />}
             action={
               <Link to="/dashboard" className="text-xs font-semibold text-[var(--color-accent)] hover:underline">
-                Détail par agent
+                {t("Détail par agent", "Details by agent")}
               </Link>
             }
           >
-            Portefeuille des agents
+            {t("Portefeuille des agents", "Agent portfolio")}
           </CardTitle>
           {statusCriterion && <RagSummary criterion={statusCriterion} rows={report.rows} bare />}
           <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-[var(--color-border)] pt-4">
             {[
-              { label: "Propale type", value: `${metrics.propale}/${metrics.agents}` },
-              { label: "Industrialisés", value: `${industrialisedCount}/${metrics.agents}` },
-              { label: "En mission", value: `${metrics.ready}/${metrics.agents}` },
+              { label: t("Propale type", "Standard proposal"), value: `${metrics.propale}/${metrics.agents}` },
+              { label: t("Industrialisés", "Industrialised"), value: `${industrialisedCount}/${metrics.agents}` },
+              { label: t("En mission", "In engagements"), value: `${metrics.ready}/${metrics.agents}` },
             ].map((item) => (
               <div key={item.label}>
                 <dt className="text-xs text-[var(--color-text-muted)]">{item.label}</dt>
@@ -214,23 +233,28 @@ export function HomePage() {
 
         {/* Synthèse du pilotage */}
         <Card className="flex flex-col p-5">
-          <CardTitle icon={<Target className="h-4 w-4" />}>Pilotage</CardTitle>
+          <CardTitle icon={<Target className="h-4 w-4" />}>{t("Pilotage", "Steering")}</CardTitle>
           <div className="mt-4 flex items-center gap-4">
-            <ProgressRing percent={averageProgress} size={84} stroke={8} label="Avancement global" />
+            <ProgressRing percent={averageProgress} size={84} stroke={8} label={t("Avancement global", "Overall progress")} />
             <div>
               <p className="text-2xl font-semibold text-[var(--color-primary)]">
                 {unlockedCount}
                 <span className="text-base font-normal text-[var(--color-text-muted)]"> / {computed.length}</span>
               </p>
-              <p className="text-xs text-[var(--color-text-muted)]">objectifs atteints · {averageProgress} % d'avancement moyen</p>
+              <p className="text-xs text-[var(--color-text-muted)]">
+                {t(
+                  `objectifs atteints · ${averageProgress} % d'avancement moyen`,
+                  `objectives met · ${averageProgress}% average progress`,
+                )}
+              </p>
             </div>
           </div>
           {nextSuccess && (
             <div className="mt-5 rounded-xl bg-[var(--color-accent-soft)] p-3">
               <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-accent)]">
-                <Trophy className="h-3.5 w-3.5" aria-hidden /> Prochain succès
+                <Trophy className="h-3.5 w-3.5" aria-hidden /> {t("Prochain succès", "Next achievement")}
               </p>
-              <p className="mt-1 text-sm font-medium text-[var(--color-text)]">{nextSuccess.objective.label}</p>
+              <p className="mt-1 text-sm font-medium text-[var(--color-text)]">{objectiveText(nextSuccess.objective).label}</p>
               <div className="mt-2 flex items-center gap-2">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white">
                   <div className="anim-bar h-full rounded-full bg-[var(--color-accent)]" style={{ width: `${Math.min(100, nextSuccess.percent)}%` }} />
@@ -240,7 +264,7 @@ export function HomePage() {
             </div>
           )}
           <Link to="/pilotage" className="mt-auto flex items-center gap-1 pt-4 text-xs font-semibold text-[var(--color-accent)] hover:underline">
-            Tous les objectifs <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            {t("Tous les objectifs", "All objectives")} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </Card>
       </div>
@@ -257,25 +281,25 @@ export function HomePage() {
             icon={<ListChecks className="h-4 w-4" />}
             action={
               <Link to="/actions" className="text-xs font-semibold text-[var(--color-accent)] hover:underline">
-                Toutes les actions
+                {t("Toutes les actions", "All actions")}
               </Link>
             }
           >
-            Actions à suivre
+            {t("Actions à suivre", "Actions to follow up")}
           </CardTitle>
           <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-            {plural(openActions.length, "action ouverte", "actions ouvertes")}
+            {n(openActions.length, ["action ouverte", "actions ouvertes"], ["open action", "open actions"])}
             {lateCount > 0 && (
               <>
                 {" "}·{" "}
                 <Link to="/actions?filtre=retard" className="font-semibold text-[var(--color-danger)] hover:underline">
-                  {lateCount} en retard
+                  {t(`${lateCount} en retard`, `${lateCount} overdue`)}
                 </Link>
               </>
             )}
           </p>
           {openActions.length === 0 ? (
-            <p className="mt-4 text-sm text-[var(--color-text-muted)]">Aucune action ouverte.</p>
+            <p className="mt-4 text-sm text-[var(--color-text-muted)]">{t("Aucune action ouverte.", "No open actions.")}</p>
           ) : (
             <ul className="mt-3 divide-y divide-[var(--color-border)]">
               {openActions.slice(0, OPEN_ACTIONS_SHOWN).map((action) => {
@@ -294,16 +318,16 @@ export function HomePage() {
                             <span aria-hidden>·</span>
                             <CalendarClock className="h-3 w-3" aria-hidden />
                             <span className={late ? "font-semibold text-[var(--color-danger)]" : ""}>
-                              {new Date(action.dueDate + "T00:00:00").toLocaleDateString("fr-FR")}
+                              {date(action.dueDate)}
                             </span>
                           </>
                         )}
                       </p>
                     </div>
                     {late ? (
-                      <Badge label="En retard" color="danger" />
+                      <Badge label={t("En retard", "Overdue")} color="danger" />
                     ) : (
-                      <Badge label={ACTION_STATUS_LABELS[action.status]} color={ACTION_STATUS_COLOR[action.status]} />
+                      <Badge label={actionStatusLabel(action.status, lang)} color={ACTION_STATUS_COLOR[action.status]} />
                     )}
                   </li>
                 )
@@ -319,11 +343,11 @@ export function HomePage() {
           icon={<Target className="h-4 w-4" />}
           action={
             <Link to="/pilotage" className="text-xs font-semibold text-[var(--color-accent)] hover:underline">
-              Piloter les objectifs
+              {t("Piloter les objectifs", "Steer the objectives")}
             </Link>
           }
         >
-          Objectifs du pilotage
+          {t("Objectifs du pilotage", "Steering objectives")}
         </CardTitle>
         <div className="mt-4 grid gap-x-8 gap-y-5 md:grid-cols-2 [&>*]:min-w-0">
           {CATEGORY_ORDER.map((category) => {
@@ -332,14 +356,14 @@ export function HomePage() {
             return (
               <div key={category}>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-accent)]">
-                  {CATEGORY_LABELS[category]}
+                  {categoryLabel(category, lang)}
                 </p>
                 <ul className="mt-2 space-y-2.5">
                   {items.map((c) => (
                     <li key={c.objective.id}>
                       <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="min-w-0 truncate text-[var(--color-text)]" title={c.objective.label}>
-                          {c.objective.label}
+                        <span className="min-w-0 truncate text-[var(--color-text)]" title={objectiveText(c.objective).label}>
+                          {objectiveText(c.objective).label}
                         </span>
                         <span className="shrink-0 text-xs text-[var(--color-text-muted)]">
                           <strong className="text-[var(--color-text)]">{c.current}</strong> / {c.target}

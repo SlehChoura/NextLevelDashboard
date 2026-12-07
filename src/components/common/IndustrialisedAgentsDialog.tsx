@@ -4,6 +4,7 @@ import { Check } from "lucide-react"
 import { useReportStore } from "../../store/reportStore"
 import { usePilotageStore } from "../../store/pilotageStore"
 import { industrialisedAgents, industrialisedCriterion } from "../../lib/dashboardMetrics"
+import { useI18n } from "../../i18n"
 
 /**
  * Liste des agents marqués « Oui » en « Agent industrialisé » (colonne K de l'onglet agents),
@@ -11,6 +12,7 @@ import { industrialisedAgents, industrialisedCriterion } from "../../lib/dashboa
  * écart avec la valeur saisie dans le pilotage plutôt que de laisser deux chiffres se contredire.
  */
 export function IndustrialisedAgentsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t, n } = useI18n()
   const ref = useRef<HTMLDialogElement>(null)
   const report = useReportStore((s) => s.report)
   const pilotageValue = usePilotageStore((s) => s.valueFor("agents_industrialises"))
@@ -35,14 +37,14 @@ export function IndustrialisedAgentsDialog({ open, onClose }: { open: boolean; o
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-accent)]">Agents IA</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-accent)]">{t("Agents IA", "AI agents")}</p>
             <h2 id="industrialised-title" className="text-lg font-semibold">
-              Agents industrialisés ({agents.length})
+              {t("Agents industrialisés", "Industrialised agents")} ({agents.length})
             </h2>
           </div>
           <button
             onClick={onClose}
-            aria-label="Fermer"
+            aria-label={t("Fermer", "Close")}
             className="rounded-lg px-2 py-1 text-lg leading-none text-[var(--color-text-muted)] hover:bg-[var(--color-bg)]"
           >
             ×
@@ -51,10 +53,13 @@ export function IndustrialisedAgentsDialog({ open, onClose }: { open: boolean; o
 
         {!hasColumn ? (
           <p className="mt-3 text-sm text-[var(--color-text-muted)]">
-            Le fichier importé n'a pas de colonne « Agent industrialisé » dans l'onglet agents.
+            {t(
+              "Le fichier importé n'a pas de colonne « Agent industrialisé » dans l'onglet agents.",
+              "The imported file has no “Industrialised agent” column in the agents tab.",
+            )}
           </p>
         ) : agents.length === 0 ? (
-          <p className="mt-3 text-sm text-[var(--color-text-muted)]">Aucun agent n'est marqué « Oui ».</p>
+          <p className="mt-3 text-sm text-[var(--color-text-muted)]">{t("Aucun agent n'est marqué « Oui ».", "No agent is marked “Yes”.")}</p>
         ) : (
           <ul className="mt-3 divide-y divide-[var(--color-border)] text-sm">
             {agents.map((name) => (
@@ -70,16 +75,18 @@ export function IndustrialisedAgentsDialog({ open, onClose }: { open: boolean; o
 
         {hasColumn && pilotageValue !== agents.length && (
           <p className="mt-3 rounded-lg border border-[var(--color-warning)]/40 bg-[var(--color-warning)]/[0.06] px-3 py-2 text-xs">
-            <span className="font-semibold text-[var(--color-warning)]">À vérifier :</span> le pilotage indique{" "}
-            {pilotageValue > 1 ? `${pilotageValue} agents industrialisés` : `${pilotageValue} agent industrialisé`}, l'onglet agents en
-            marque {agents.length} « Oui ».
+            <span className="font-semibold text-[var(--color-warning)]">{t("À vérifier :", "To check:")}</span>{" "}
+            {t("le pilotage indique", "steering shows")}{" "}
+            {n(pilotageValue, ["agent industrialisé", "agents industrialisés"], ["industrialised agent", "industrialised agents"])}
+            {t(", l'onglet agents en marque", ", while the agents tab marks")} {agents.length}{" "}
+            {t("« Oui ».", "as “Yes”.")}
           </p>
         )}
 
         <p className="mt-4 text-xs text-[var(--color-text-muted)]">
-          Source : colonne « Agent industrialisé » du fichier de suivi.{" "}
+          {t("Source : colonne « Agent industrialisé » du fichier de suivi.", "Source: “Industrialised agent” column of the tracking file.")}{" "}
           <Link to="/dashboard" onClick={onClose} className="font-medium text-[var(--color-accent)] hover:underline">
-            Voir le détail par agent →
+            {t("Voir le détail par agent →", "View details by agent →")}
           </Link>
         </p>
       </div>

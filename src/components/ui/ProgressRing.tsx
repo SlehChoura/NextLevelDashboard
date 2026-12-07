@@ -1,3 +1,5 @@
+import { useI18n } from "../../i18n"
+
 /** Anneau de progression vers une cible (0–100 %), pourcentage au centre. */
 export function ProgressRing({
   percent,
@@ -12,11 +14,12 @@ export function ProgressRing({
   color?: string
   label: string
 }) {
+  const { t } = useI18n()
   const clamped = Math.max(0, Math.min(100, percent))
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`${label} : ${percent} %`}>
+    <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={t(`${label} : ${percent} %`, `${label}: ${percent}%`)}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-border)" strokeWidth={stroke} />
         <circle

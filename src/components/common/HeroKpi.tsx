@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react"
 import { Sparkline } from "../ui/Sparkline"
 import { CountUp } from "../ui/CountUp"
+import { useI18n } from "../../i18n"
 
 /**
  * Tuile KPI mise en avant (accueil, synthèse) : pictogramme, valeur, évolution depuis la mise à
@@ -17,7 +18,7 @@ export function HeroKpi({
   delta,
   to,
   onClick,
-  actionLabel = "Voir le détail",
+  actionLabel,
   icon,
   trend,
 }: {
@@ -35,6 +36,7 @@ export function HeroKpi({
   /** Valeurs successives (historique des mises à jour) pour la mini-courbe. */
   trend?: { date: string; value: number }[]
 }) {
+  const { t } = useI18n()
   const percent = progress && progress.target > 0 ? Math.min(100, (progress.current / progress.target) * 100) : null
   const body = (
     <>
@@ -69,7 +71,7 @@ export function HeroKpi({
           {delta.value > 0 ? <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /> : <ArrowDownRight className="h-3.5 w-3.5" aria-hidden />}
           {delta.value > 0 ? "+" : "−"}
           {Math.abs(delta.value)}
-          <span className="font-normal text-[var(--color-text-muted)]">depuis le {delta.since}</span>
+          <span className="font-normal text-[var(--color-text-muted)]">{t("depuis le", "since")} {delta.since}</span>
         </p>
       ) : (
         <p className="mt-2 h-[22px]" aria-hidden />
@@ -82,14 +84,14 @@ export function HeroKpi({
           aria-valuenow={Math.round(percent)}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label={`${label} : ${Math.round(percent)} % de la cible`}
+          aria-label={t(`${label} : ${Math.round(percent)} % de la cible`, `${label}: ${Math.round(percent)}% of target`)}
         >
           <div className="anim-bar h-full rounded-full bg-[var(--color-accent)]" style={{ width: `${percent}%` }} />
         </div>
       )}
       {(to || onClick) && (
         <p className="no-print mt-auto flex items-center gap-1 pt-4 text-xs font-semibold text-[var(--color-accent)]">
-          {actionLabel}
+          {actionLabel ?? t("Voir le détail", "View details")}
           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
         </p>
       )}

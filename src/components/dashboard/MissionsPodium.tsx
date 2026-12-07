@@ -3,6 +3,7 @@ import type { DataRow, ReportTemplate } from "../../types"
 import { findCriterionByKeyword } from "../../lib/criteria"
 import { hasPropaleType } from "../../lib/fixedFormatImport"
 import { Card, CardTitle } from "../ui/Card"
+import { useI18n } from "../../i18n"
 
 /**
  * Classement des agents par nombre de missions client réalisées : barres horizontales
@@ -19,6 +20,7 @@ export function MissionsPodium({
   /** Ouvre la fiche de l'agent cliqué. */
   onSelect?: (row: DataRow) => void
 }) {
+  const { t, n, lang } = useI18n()
   const labelCriterion = template.criteria.find((c) => c.role === "label")
   const missionsCriterion = findCriterionByKeyword(template, "mission")
   const propaleCriterion = findCriterionByKeyword(template, "propale")
@@ -35,14 +37,18 @@ export function MissionsPodium({
 
   return (
     <Card className="p-5">
-      <CardTitle icon={<Trophy className="h-4 w-4" />}>Agents les plus mobilisés en mission client</CardTitle>
+      <CardTitle icon={<Trophy className="h-4 w-4" />}>
+        {t("Agents les plus mobilisés en mission client", "Agents most used in client engagements")}
+      </CardTitle>
       <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-        {total} missions réalisées par {ranked.length} agents
+        {lang === "en"
+          ? `${n(total, ["", ""], ["engagement", "engagements"])} delivered by ${n(ranked.length, ["", ""], ["agent", "agents"])}`
+          : `${total} missions réalisées par ${ranked.length} agents`}
         {propaleCriterion && (
           <>
             {" "}·{" "}
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-[var(--color-success)]" aria-hidden /> propale type disponible
+              <span className="h-2 w-2 rounded-full bg-[var(--color-success)]" aria-hidden /> {t("propale type disponible", "standard proposal available")}
             </span>
           </>
         )}
@@ -54,7 +60,7 @@ export function MissionsPodium({
               className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${
                 i < 3 ? "bg-[var(--color-accent)] text-white" : "bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
               }`}
-              aria-label={`Rang ${i + 1}`}
+              aria-label={t(`Rang ${i + 1}`, `Rank ${i + 1}`)}
             >
               {i + 1}
             </span>
@@ -64,7 +70,7 @@ export function MissionsPodium({
                   type="button"
                   onClick={() => onSelect(row)}
                   className="truncate text-left hover:text-[var(--color-accent)] hover:underline"
-                  title={`Découvrir ${String(row[labelCriterion.key] ?? "")}`}
+                  title={`${t("Découvrir", "Discover")} ${String(row[labelCriterion.key] ?? "")}`}
                 >
                   {row[labelCriterion.key]}
                 </button>
@@ -76,8 +82,8 @@ export function MissionsPodium({
               {propaleCriterion && hasPropaleType(String(row[propaleCriterion.key] ?? "")) && (
                 <span
                   className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-success)]"
-                  title="Propale type disponible"
-                  aria-label="Propale type disponible"
+                  title={t("Propale type disponible", "Standard proposal available")}
+                  aria-label={t("Propale type disponible", "Standard proposal available")}
                 />
               )}
             </span>
@@ -89,7 +95,7 @@ export function MissionsPodium({
                 />
               </div>
               <span className="w-24 shrink-0 whitespace-nowrap text-right text-sm font-semibold text-[var(--color-primary)]">
-                {count} mission{count > 1 ? "s" : ""}
+                {n(count, ["mission", "missions"], ["engagement", "engagements"])}
               </span>
             </div>
           </li>
