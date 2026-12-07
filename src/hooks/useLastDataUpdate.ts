@@ -14,6 +14,6 @@ export function useLastDataUpdate(): Date | null {
   return Number.isNaN(date.getTime()) ? null : date
 }
 
-export function formatDataDate(date: Date | null): string {
-  return date ? date.toLocaleDateString("fr-FR") : "—"
+export function formatDataDate(date: Date | null, locale: string = "fr-FR"): string {
+  return date ? date.toLocaleDateString(locale) : "—"
 }

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react"
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom"
 import { AppShell } from "./components/layout/AppShell"
+import { useI18n } from "./i18n"
 
 const loaders = {
   home: () => import("./pages/HomePage").then((m) => ({ default: m.HomePage })),
@@ -38,11 +39,17 @@ function usePrefetchPages() {
   }, [])
 }
 
+/** Message d'attente pendant le chargement d'une page, dans la langue choisie. */
+function Loading() {
+  const { t } = useI18n()
+  return <div className="px-6 py-8 text-sm text-[var(--color-text-muted)]">{t("Chargement…", "Loading…")}</div>
+}
+
 export default function App() {
   usePrefetchPages()
   return (
     <HashRouter>
-      <Suspense fallback={<div className="px-6 py-8 text-sm text-[var(--color-text-muted)]">Chargement…</div>}>
+      <Suspense fallback={<Loading />}>
         <Routes>
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />
