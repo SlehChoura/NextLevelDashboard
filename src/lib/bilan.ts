@@ -16,9 +16,9 @@ export const MILESTONES_2026: Milestone[] = [
     period: "Juin – juillet",
     title: "Les fondations",
     items: [
-      "Concours DAIS : 5 agents développés par les équipes (Benchmark Builder, CTI, NIS2, Security Design Reviewer, Deliverable Purifier)",
+      "Concours DAIS : 5 agents développés par les équipes (Benchmark Builder, CTI, NIS 2, Security Design Reviewer, Deliverable Purifier)",
       "Accès aux outils de développement (Claude Code) et protocole de création des clés API",
-      "Premiers agents déployés : Crisis Maker, pentest web et analyse des données d'identité",
+      "Premiers agents déployés : CrisisMaker, pentest web et analyse des données d'identité",
       "Création du canal de la communauté AI for CYB Makers et d'une page de présentation des cas d'usage",
     ],
   },

@@ -192,7 +192,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
     owner: "Emma FADDA",
     team: ["Ouala BARHOUMI", "Wassim ALIDRA", "Louis MICHEL", "Devika VASISHT", "Maxime BOUSSO"],
     description:
-      "Agent qui fait le lien entre réglementations de cybersécurité comme NIS2, DORA et ISO 27001. Il identifie automatiquement les correspondances entre exigences, met en évidence les écarts de conformité et montre ce qui peut être réutilisé d'un référentiel à l'autre, pour accélérer les projets de conformité en réduisant fortement l'effort manuel.",
+      "Agent qui fait le lien entre réglementations de cybersécurité comme NIS 2, DORA et ISO 27001. Il identifie automatiquement les correspondances entre exigences, met en évidence les écarts de conformité et montre ce qui peut être réutilisé d'un référentiel à l'autre, pour accélérer les projets de conformité en réduisant fortement l'effort manuel.",
     tags: ["Conformité", "Exigences"],
     showcaseName: "NIS2 x AI",
     done: [

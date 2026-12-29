@@ -26,7 +26,7 @@ export function AgentDetailDialog({
   onClose: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const { t, lang, term } = useI18n()
+  const { t, lang, term, percent } = useI18n()
 
   useEffect(() => {
     const dialog = ref.current
@@ -135,7 +135,7 @@ export function AgentDetailDialog({
                       <li key={c.key}>
                         <div className="flex items-baseline justify-between text-sm">
                           <span>{term(c.label)}</span>
-                          <span className="font-semibold">{known ? `${value}%` : "—"}</span>
+                          <span className="font-semibold">{known ? percent(value) : "—"}</span>
                         </div>
                         <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--color-accent-soft)]">
                           <div

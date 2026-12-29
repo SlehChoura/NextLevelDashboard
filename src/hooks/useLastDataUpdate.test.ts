@@ -17,7 +17,7 @@ describe("date des données affichées", () => {
   })
 
   it("garde la date d'un pilotage modifié à la main et conservé", () => {
-    const edited = "2026-11-20T09:00:00.000Z"
+    const edited = "2026-12-30T09:00:00.000Z"
     expect(dataDate({ lastImportAt: "2026-11-19T09:00:00.000Z", editedAt: edited, reportUpdatedAt: null })).toEqual(new Date(edited))
   })
 })

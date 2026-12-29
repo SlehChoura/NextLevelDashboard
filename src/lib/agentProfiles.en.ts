@@ -122,7 +122,7 @@ export const AGENT_PROFILES_EN: Record<string, ProfileText> = {
   UC3: {
     source: "DAIS",
     description:
-      "Agent that links cybersecurity regulations such as NIS2, DORA and ISO 27001. It automatically identifies matches between requirements, highlights compliance gaps and shows what can be reused from one framework to another, speeding up compliance projects by sharply reducing manual effort.",
+      "Agent that links cybersecurity regulations such as NIS 2, DORA and ISO 27001. It automatically identifies matches between requirements, highlights compliance gaps and shows what can be reused from one framework to another, speeding up compliance projects by sharply reducing manual effort.",
     tags: ["Compliance", "Requirements"],
     done: [
       "Agent features developed",

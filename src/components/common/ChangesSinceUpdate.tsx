@@ -41,7 +41,7 @@ function Row({ change, label, children }: { change: ValueChange; label: string; 
  * agents, et cibles révisées — signalées à part, car un succès peut venir d'une cible abaissée.
  */
 export function ChangesSinceUpdate({ diff }: { diff: SnapshotDiff | null }) {
-  const { t, term, objective, locale } = useI18n()
+  const { t, term, objective, quantity, locale } = useI18n()
   if (!diff) return null
   const empty =
     diff.progress.length === 0 && diff.dashboard.length === 0 && diff.targetRevisions.length === 0 && diff.added.length === 0
@@ -80,8 +80,7 @@ export function ChangesSinceUpdate({ diff }: { diff: SnapshotDiff | null }) {
                 <li key={a.objective.id} className="flex items-baseline justify-between gap-3 py-1 text-sm">
                   <span className="min-w-0 text-[var(--color-text)]">{objective(a.objective).label}</span>
                   <span className="shrink-0 whitespace-nowrap text-[var(--color-text-muted)]">
-                    <strong className="text-[var(--color-text)]">{formatNumber(a.value, locale)}</strong> / {formatNumber(a.target, locale)}{" "}
-                    {objective(a.objective).unit}
+                    <strong className="text-[var(--color-text)]">{formatNumber(a.value, locale)}</strong> / {quantity(formatNumber(a.target, locale), objective(a.objective).unit)}
                   </span>
                 </li>
               ))}

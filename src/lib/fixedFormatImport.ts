@@ -133,7 +133,9 @@ export interface FixedFormatImportResult {
  */
 export function currentName(label: string): string {
   const renamed = /^(.+?)\s+devient\s+(.+)$/i.exec(label)
-  return renamed ? renamed[2].trim() : label
+  const name = renamed ? renamed[2].trim() : label
+  // Écrit « Crisis Maker » dans le fichier, « CrisisMaker » partout ailleurs (AI Showcase, pitch, bilan).
+  return name.replace(/\bCrisis Maker\b/i, "CrisisMaker")
 }
 
 /**

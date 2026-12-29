@@ -16,6 +16,16 @@ export interface PilotageObjective {
   direction: PilotageDirection
   target: number
   defaultCurrent: number
+  /**
+   * Objectif de type événement (il a lieu ou non, cible 1) : la phrase qui dit le succès, affichée à la
+   * place du chiffre, qui ne dirait rien (« 1 sur 1 »). Voir {@link isEventReached}.
+   */
+  event?: string
+}
+
+/** L'événement attendu a eu lieu : on l'annonce, au lieu d'afficher « 1 sur 1 ». */
+export function isEventReached(objective: PilotageObjective, current: number, target = objective.target): boolean {
+  return objective.event !== undefined && target === 1 && current >= 1
 }
 
 export const CATEGORY_LABELS: Record<PilotageCategory, string> = {
@@ -58,6 +68,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     direction: "up",
     target: 1,
     defaultCurrent: 1,
+    event: "L'IA est au programme",
   },
   {
     id: "bt_academy_transformees",
@@ -65,7 +76,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     owner: "academy",
     label: "BT Academies transformées par l'IA",
     description: "Faire évoluer les Business Trainings existants pour intégrer les usages de l'IA.",
-    unit: "BT Academy",
+    unit: "BT Academies",
     direction: "up",
     target: 4,
     defaultCurrent: 3,

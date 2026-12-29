@@ -1,5 +1,5 @@
 import { Check } from "lucide-react"
-import type { PilotageObjective } from "../../lib/pilotage"
+import { isEventReached, type PilotageObjective } from "../../lib/pilotage"
 import { useI18n } from "../../i18n"
 
 export interface FinishLineItem {
@@ -18,7 +18,7 @@ const LINE_AT = 80
  * cible), et la dépasse si la cible est dépassée (dépassement borné par le bord de la piste).
  */
 export function FinishLine({ items, dark = false }: { items: FinishLineItem[]; dark?: boolean }) {
-  const { t, objective: objText } = useI18n()
+  const { t, percent: formatPercent, objective: objText } = useI18n()
   const muted = dark ? "text-white/70" : "text-[var(--color-text-muted)]"
   const strong = dark ? "text-white" : "text-[var(--color-text)]"
   return (
@@ -33,7 +33,13 @@ export function FinishLine({ items, dark = false }: { items: FinishLineItem[]; d
                 <span className="truncate" title={objText(objective).label}>{objText(objective).label}</span>
               </span>
               <span className={`shrink-0 text-xs tabular-nums ${muted}`}>
-                <strong className={`text-sm ${strong}`}>{current}</strong> / {goal} {objective.unit === "%" ? "%" : ""}
+                {isEventReached(objective, current, goal) ? (
+                  <strong className={`text-sm ${strong}`}>{t("Réalisé", "Done")}</strong>
+                ) : (
+                  <>
+                    <strong className={`text-sm ${strong}`}>{current}</strong> / {objective.unit === "%" ? formatPercent(goal) : goal}
+                  </>
+                )}
               </span>
             </div>
             <div className={`relative mt-1.5 h-3 rounded-full ${dark ? "bg-white/12" : "bg-[var(--color-accent-soft)]"}`}>

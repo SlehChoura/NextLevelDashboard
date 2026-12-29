@@ -14,7 +14,7 @@ import {
   refreshSeedReports,
   SEED_ACTION_PREFIX,
 } from "./seedMigration"
-import type { ActionItem } from "./actions"
+import { isLate, type ActionItem  } from "./actions"
 import type { ReportData } from "../types"
 
 describe("données initiales", () => {
@@ -226,7 +226,7 @@ describe("mise à jour des données de référence (fichier du 14/10)", () => {
     // Deux versions du fichier ont été intégrées le 29/12 : un import de la première est dépassé.
     expect(refreshDashboard({ ...SEED_REPORT, rows: [] }, "2026-12-29T19:00:00.000Z").rows).toHaveLength(14)
     const later = { ...SEED_REPORT, rows: [] }
-    expect(refreshDashboard(later, "2026-12-29T21:00:00.000Z")).toBe(later)
+    expect(refreshDashboard(later, "2026-12-29T23:59:00.000Z")).toBe(later)
   })
 
   it("remplace une photo enregistrée à la date d'une photo de référence, sauf import plus récent", () => {
@@ -259,10 +259,12 @@ describe("modifications faites dans l'application, à la mise à jour des donné
     values: Object.fromEntries(PILOTAGE_OBJECTIVES.map((o) => [o.id, o.defaultCurrent])),
     targets: Object.fromEntries(PILOTAGE_OBJECTIVES.map((o) => [o.id, o.target])),
   }
-  const edited = "2026-11-12T10:00:00.000Z"
+  const edited = "2026-12-30T10:00:00.000Z"
+  const olderEdit = "2026-11-24T10:00:00.000Z"
   const olderImport = "2026-10-06T09:00:00.000Z"
 
-  it("garde des données modifiées à la main, quelle que soit la date des nouvelles données de référence", () => {
+  it("garde les données modifiées depuis la date des données de référence, pas les plus anciennes", () => {
+    expect(keepsLocalData({ importedAt: null, editedAt: olderEdit })).toBe(false)
     expect(keepsLocalData({ importedAt: null, editedAt: edited })).toBe(true)
     expect(keepsLocalData({ importedAt: olderImport, editedAt: null })).toBe(false)
     expect(keepsLocalData({})).toBe(false)
@@ -296,6 +298,16 @@ describe("modifications faites dans l'application, à la mise à jour des donné
     const mine = SEED_ACTIONS.map((a) => ({ ...a, status: "done" as const }))
     expect(refreshActions(mine, 13, olderImport, edited)).toBe(mine)
     expect(refreshActions(mine, 13, olderImport, null)).toEqual(SEED_ACTIONS)
+  })
+
+  it("remplace des actions figées par une ancienne modification, sans perdre celles créées à la main", () => {
+    // Cas vécu : une action cochée en novembre, et « Slides DI day » restait « En cours », donc en retard.
+    const stale = SEED_ACTIONS.map((a) => (a.title === "Slides DI day" ? { ...a, status: "in_progress" as const } : a))
+    const oldTitle = { ...SEED_ACTIONS[0], id: "import-1", title: "Récuperer des vidéos updatés des agents" }
+    const own = { id: "perso-1", title: "Mon action", owner: "Moi", objectiveId: "", status: "todo" as const, dueDate: "" }
+    const next = refreshActions([...stale, oldTitle, own], 14, olderImport, olderEdit)
+    expect(next).toEqual([...SEED_ACTIONS, own])
+    expect(next.filter((a) => isLate(a, "2026-12-29"))).toEqual([])
   })
 
   it("remplace une liste d'actions illisible par les actions de référence", () => {

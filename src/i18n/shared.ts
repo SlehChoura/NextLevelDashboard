@@ -5,16 +5,17 @@ import { ACTION_STATUS_LABELS } from "../lib/actions"
 import { CATEGORY_LABELS, OWNER_LABELS, VISIBLE_STATUS_LABELS } from "../lib/pilotage"
 
 /** Objectifs du pilotage en anglais (le libellé français reste la clé du fichier de suivi). */
-const OBJECTIVES_EN: Record<string, { label: string; description: string; unit: string }> = {
+const OBJECTIVES_EN: Record<string, { label: string; description: string; unit: string; event?: string }> = {
   cyber_academy_ia: {
     label: "Cyber Academy including AI content",
     description: "Bring dedicated AI content into the existing Cyber Academy modules.",
     unit: "Cyber Academy",
+    event: "AI is on the syllabus",
   },
   bt_academy_transformees: {
     label: "BT Academies transformed by AI",
     description: "Evolve the existing Business Trainings to include AI practices.",
-    unit: "BT Academy",
+    unit: "BT Academies",
   },
   consultants_vibe_coding: {
     label: "Consultants trained in vibe coding",
@@ -73,9 +74,9 @@ const OBJECTIVES_EN: Record<string, { label: string; description: string; unit: 
   },
 }
 
-export function objectiveText(o: PilotageObjective, lang: Lang): { label: string; description: string; unit: string } {
+export function objectiveText(o: PilotageObjective, lang: Lang): { label: string; description: string; unit: string; event?: string } {
   const en = lang === "en" ? OBJECTIVES_EN[o.id] : undefined
-  return en ?? { label: o.label, description: o.description, unit: o.unit }
+  return en ?? { label: o.label, description: o.description, unit: o.unit, event: o.event }
 }
 
 const CATEGORY_EN: Record<PilotageCategory, string> = {

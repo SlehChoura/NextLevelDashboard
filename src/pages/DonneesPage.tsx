@@ -35,8 +35,7 @@ export function DonneesPage() {
         description={
         lang === "en" ? (
           <>
-            Every page is fed by a single Excel file with 3 sheets (« Suivi pilotage » (steering), « Actions », « Agents
-            IA4CYB » (AI agents)). Current data as of{" "}
+            Every page is fed by a single Excel file with 3 sheets (“Suivi pilotage” for steering, “Actions”, and “Agents IA4CYB” for the agents). Current data as of{" "}
             <strong className="text-[var(--color-text)]">{formatDataDate(lastUpdate, locale)}</strong>.
           </>
         ) : (
@@ -92,8 +91,8 @@ export function DonneesPage() {
                 </span>
                 <span className="text-[var(--color-text-muted)]">
                   {lang === "en"
-                    ? `${n(s.dashboard.agents, ["agent", "agents"], ["agent", "agents"])} · ${n(s.dashboard.missions, ["mission", "missions"], ["engagement", "engagements"])} · ${n(Object.keys(s.values).length, ["objectif", "objectifs"], ["objective", "objectives"])}`
-                    : `${s.dashboard.agents} agents · ${s.dashboard.missions} missions · ${Object.keys(s.values).length} objectifs`}
+                    ? `${n(s.dashboard.agents, ["agent", "agents"], ["agent", "agents"])} · ${n(s.dashboard.missions, ["mission", "missions"], ["engagement", "engagements"])} (sum per agent) · ${n(Object.keys(s.values).length, ["objectif", "objectifs"], ["objective", "objectives"])}`
+                    : `${s.dashboard.agents} agents · ${s.dashboard.missions} missions (somme par agent) · ${Object.keys(s.values).length} objectifs`}
                 </span>
               </li>
             ))}

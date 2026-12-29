@@ -12,6 +12,7 @@ import { parseNumber } from "../lib/cellParsing"
 import {
   CATEGORY_LABELS,
   computeStatus,
+  isEventReached,
   OWNER_LABELS,
   PILOTAGE_OBJECTIVES,
   progressPercent,
@@ -63,7 +64,7 @@ function AchievementCard({
   agentList?: { count: number; label: string; onOpen: () => void }
   onSave: (current: number, target: number) => void
 }) {
-  const { t, lang, locale, objective: objText } = useI18n()
+  const { t, lang, locale, percent: formatPercent, quantity, objective: objText } = useI18n()
   const text = objText(objective)
   const [editing, setEditing] = useState(false)
   const [currentDraft, setCurrentDraft] = useState(String(current))
@@ -71,6 +72,7 @@ function AchievementCard({
   const [draftError, setDraftError] = useState<string | null>(null)
   const status = visibleStatus(computeStatus(objective, current, target))
   const percent = progressPercent(objective, current, target)
+  const eventReached = isEventReached(objective, current, target)
   const barWidth = Math.max(0, Math.min(100, percent))
   const CategoryIcon = CATEGORY_ICONS[objective.category]
   // Une révision n'est plus d'actualité si la cible a été modifiée depuis (saisie manuelle).
@@ -127,13 +129,20 @@ function AchievementCard({
 
       <div className="mt-auto pt-4">
         <p className="flex items-baseline gap-2">
-          <strong className="text-3xl font-semibold tracking-tight text-[var(--color-primary)] tabular-nums">{formatNumber(current, locale)}</strong>
-          <span className="text-sm text-[var(--color-text-muted)]">
-            {t("sur", "of")} {formatNumber(target, locale)} {text.unit}
-          </span>
+          {eventReached ? (
+            <strong className="text-xl leading-9 font-semibold tracking-tight text-[var(--color-primary)]">{text.event}</strong>
+          ) : (
+            <>
+              <strong className="text-3xl font-semibold tracking-tight text-[var(--color-primary)] tabular-nums">{formatNumber(current, locale)}</strong>
+              <span className="text-sm text-[var(--color-text-muted)]">
+                {t("sur", "of")} {quantity(formatNumber(target, locale), text.unit)}
+              </span>
+            </>
+          )}
           <span className={`ml-auto rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${STATUS_BADGE_CLASS[status]}`}>
             {status === "unlocked" ? <Check className="mr-1 inline h-3 w-3" strokeWidth={3} aria-hidden /> : null}
-            {percent}%<span className="sr-only"> · {visibleStatusLabel(status, lang)}</span>
+            {eventReached ? t("Réalisé", "Done") : formatPercent(percent)}
+            <span className="sr-only"> · {visibleStatusLabel(status, lang)}</span>
           </span>
         </p>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--color-border)]">
@@ -221,7 +230,7 @@ export function PilotagePage() {
   const targets = usePilotageStore((s) => s.targets)
   const setValue = usePilotageStore((s) => s.setValue)
   const setTarget = usePilotageStore((s) => s.setTarget)
-  const { t, lang, locale, objective: objText } = useI18n()
+  const { t, lang, locale, percent: formatPercent, quantity, objective: objText } = useI18n()
 
 
   const [searchParams] = useSearchParams()
@@ -334,10 +343,10 @@ export function PilotagePage() {
               <p className="text-sm text-white/75">{t("Prochain succès à débloquer", "Next achievement to unlock")}</p>
               <h2 className="text-lg leading-snug font-semibold">{objText(nextSuccess.objective).label}</h2>
               <p className="text-sm text-white/80">
-                {formatNumber(nextSuccess.current, locale)} / {formatNumber(nextSuccess.target, locale)} {objText(nextSuccess.objective).unit}
+                {formatNumber(nextSuccess.current, locale)} / {quantity(formatNumber(nextSuccess.target, locale), objText(nextSuccess.objective).unit)}
               </p>
             </div>
-            <strong className="text-3xl font-semibold tabular-nums">{nextSuccess.percent}%</strong>
+            <strong className="text-3xl font-semibold tabular-nums">{formatPercent(nextSuccess.percent)}</strong>
           </div>
         )}
       </section>
