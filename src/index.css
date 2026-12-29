@@ -149,26 +149,44 @@ body {
 .pitch-ping:nth-child(3) {
   animation-delay: 1.6s;
 }
-/* En mode présentation (plein écran), la page occupe tout l'écran et défile seule. */
-.pitch-root:fullscreen {
-  overflow-y: auto;
-  background: var(--color-bg);
-}
-
-/* Page « Bilan 2026 » : éclats de confettis qui flottent dans l'en-tête. */
-@keyframes bilan-confetti {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-14px) rotate(160deg);
+/* Constellation des agents : les astres s'allument un à un, les makers tournent autour. */
+@keyframes star-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
   }
 }
-.bilan-confetti {
-  animation: bilan-confetti 4.2s ease-in-out infinite;
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.anim-star {
+  animation: star-in 700ms var(--ease-standard) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.anim-orbit {
+  animation: orbit 60s linear infinite;
+}
+/* Courbe de trajectoire : le trait se dessine de gauche à droite. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.anim-draw {
+  stroke-dasharray: 1;
+  animation: draw 1400ms var(--ease-standard) both;
+}
+/* Récit plein écran : entrée de chaque diapositive. */
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+.story-slide {
+  animation: slide-in 480ms var(--ease-standard) both;
 }
 /* Fonds colorés conservés à l'impression (export PDF des pages de présentation). */
 .print-exact {
@@ -197,6 +215,9 @@ body {
   .anim-rise,
   .stagger > *,
   .anim-bar,
+  .anim-star,
+  .anim-orbit,
+  .anim-draw,
   .anim-shine::after {
     animation: none !important;
   }
@@ -218,6 +239,17 @@ body {
   /* Synthèse comité : tient sur une page A4, l'annexe suit sur les pages suivantes. */
   .print-zoom {
     zoom: 0.75;
+  }
+  /* Bilan : même principe, pour un document d'environ cinq pages. */
+  .print-zoom-review {
+    zoom: 0.68;
+  }
+  /* Constellation : certains lecteurs PDF rendent mal les dégradés transparents, d'où un aplat. */
+  .star-core {
+    fill: #d6c9ff;
+  }
+  .star-core-top {
+    fill: #04f06a;
   }
   /* Annexe de la synthèse : le détail par agent (11 colonnes) tient sur une page A4. */
   .print-annex table {

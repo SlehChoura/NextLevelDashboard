@@ -9,7 +9,8 @@ import { ChangesSinceUpdate } from "../components/common/ChangesSinceUpdate"
 import { SuccessShowcase } from "../components/common/SuccessShowcase"
 import { plural } from "../lib/plural"
 import { Card, CardTitle } from "../components/ui/Card"
-import { LineConcept } from "../components/ui/LineConcept"
+import { AgentConstellation } from "../components/story/AgentConstellation"
+import { THEME_ICONS } from "../components/pitch/themeIcons"
 import { ProgressRing } from "../components/ui/ProgressRing"
 import { OwnerAvatar } from "../components/ui/OwnerAvatar"
 import { formatDataDate, useLastDataUpdate } from "../hooks/useLastDataUpdate"
@@ -20,14 +21,15 @@ import { useHistoryStore } from "../store/historyStore"
 import { dashboardMetrics, industrialisedAgents } from "../lib/dashboardMetrics"
 import { latestDiff, shortDate, type Snapshot } from "../lib/history"
 import { isLate, openActionsByDueDate, todayIso, type ActionStatus } from "../lib/actions"
+import { agentPortfolio, OTHER_THEME } from "../lib/agentPortfolio"
+import { themeLabel } from "../lib/pitch.en"
 import { useI18n } from "../i18n"
-import { actionStatusLabel, categoryLabel } from "../i18n/shared"
+import { actionStatusLabel } from "../i18n/shared"
 import {
   computeStatus,
   PILOTAGE_OBJECTIVES,
   progressPercent,
   visibleStatus,
-  type PilotageCategory,
 } from "../lib/pilotage"
 
 const ACTION_STATUS_COLOR: Record<ActionStatus, "neutral" | "info" | "success"> = {
@@ -37,7 +39,6 @@ const ACTION_STATUS_COLOR: Record<ActionStatus, "neutral" | "info" | "success"> 
 }
 
 const OPEN_ACTIONS_SHOWN = 5
-const CATEGORY_ORDER: PilotageCategory[] = ["competences", "agents", "plateforme", "notoriete"]
 
 /** Série d'un chiffre au fil des photos de l'historique (mini-courbes des tuiles). */
 function trendOf(snapshots: Snapshot[], pick: (s: Snapshot) => number | undefined) {
@@ -88,6 +89,11 @@ export function HomePage() {
   }
   const industrialisedChange = diff?.progress.find((c) => c.objective.id === "agents_industrialises")
 
+  // Sujets cyber couverts par le portefeuille, du plus au moins représenté.
+  const themeCounts = new Map<string, number>()
+  for (const a of agentPortfolio(report)) if (a.theme !== OTHER_THEME) themeCounts.set(a.theme, (themeCounts.get(a.theme) ?? 0) + 1)
+  const themes = Array.from(themeCounts).sort((a, b) => b[1] - a[1])
+
   const today = todayIso()
   const openActions = openActionsByDueDate(actions)
   const lateCount = openActions.filter((a) => isLate(a, today)).length
@@ -98,20 +104,15 @@ export function HomePage() {
 
       {/* Bandeau : dégradé bleu signature et line concept. */}
       <section
-        className="relative overflow-hidden rounded-[var(--radius-card)] px-6 py-8 text-white shadow-[var(--shadow-raised)] sm:px-10 sm:py-10"
-        style={{ background: "var(--gradient-brand)" }}
+        className="relative grid items-center gap-6 overflow-hidden rounded-[32px] px-6 py-10 text-white shadow-[var(--shadow-raised)] sm:px-10 xl:grid-cols-[1.05fr_1fr] xl:py-8"
+        style={{ background: "radial-gradient(110% 100% at 90% 0%, #4a21d0 0%, #2c1680 45%, #130835 100%)" }}
       >
-        <LineConcept
-          className="absolute inset-0 h-full w-full opacity-60"
-          style={{ maskImage: "linear-gradient(to right, transparent 0%, transparent 60%, black 90%)" }}
-        />
         <div className="relative max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/70">{t("Gouvernance IA4CYB", "AI4CYB governance")}</p>
-          <h1 className="mt-2 text-3xl leading-tight font-semibold tracking-tight sm:text-[40px]">
+          <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-[52px]">
             {t("Nos agents IA, de l'idée à l'", "Our AI agents, from idea to ")}
             <span className="text-[var(--color-energy)]">impact</span>
           </h1>
-          <p className="mt-3 text-sm text-white/80 sm:text-base">
+          <p className="mt-5 max-w-xl text-base text-white/80 sm:text-lg">
             {lang === "en" ? (
               <>
                 {n(metrics.agents, ["", ""], ["agent", "agents"])} tracked, including {metrics.ready} usable in live engagements and{" "}
@@ -146,6 +147,7 @@ export function HomePage() {
             </Link>
           </div>
         </div>
+        <AgentConstellation width={620} height={430} />
       </section>
 
       {/* Chiffres clés */}
@@ -203,6 +205,8 @@ export function HomePage() {
         />
       </div>
 
+      <SuccessShowcase successes={computed.filter((c) => c.status === "unlocked")} remaining={computed.filter((c) => c.status !== "unlocked")} />
+
       <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         {/* Portefeuille des agents */}
         <Card className="p-5 lg:col-span-2">
@@ -217,6 +221,18 @@ export function HomePage() {
             {t("Portefeuille des agents", "Agent portfolio")}
           </CardTitle>
           {statusCriterion && <RagSummary criterion={statusCriterion} rows={report.rows} bare />}
+          <ul className="mt-5 flex flex-wrap gap-2 border-t border-[var(--color-border)] pt-5" aria-label={t("Sujets cyber couverts", "Cyber topics covered")}>
+            {themes.map(([theme, count]) => {
+              const Icon = THEME_ICONS[theme] ?? Bot
+              return (
+                <li key={theme} className="inline-flex items-center gap-2 rounded-full bg-[var(--color-accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--color-primary)]">
+                  <Icon className="h-3.5 w-3.5 text-[var(--color-accent)]" aria-hidden />
+                  {themeLabel(theme, lang)}
+                  <strong>{count}</strong>
+                </li>
+              )
+            })}
+          </ul>
           <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-[var(--color-border)] pt-4">
             {[
               { label: t("Propale type", "Standard proposal"), value: `${metrics.propale}/${metrics.agents}` },
@@ -271,8 +287,17 @@ export function HomePage() {
 
       <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <div className="space-y-6">
-          <SuccessShowcase successes={computed.filter((c) => c.status === "unlocked")} total={computed.length} />
           <ChangesSinceUpdate diff={diff} />
+          <Link
+            to="/bilan-2026"
+            className="group flex items-center gap-5 rounded-3xl bg-[var(--color-energy)] p-6 text-[var(--color-primary-dark)] transition-transform duration-200 hover:-translate-y-0.5"
+          >
+            <span className="flex-1">
+              <span className="block text-xl font-semibold tracking-tight">{t("Revivez l'année de la communauté", "Relive the community's year")}</span>
+              <span className="mt-1 block text-sm">{t("Le bilan 2026, à lire ou à projeter en plein écran.", "The 2026 review, to read or to project full screen.")}</span>
+            </span>
+            <ArrowRight className="h-6 w-6 shrink-0 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
+          </Link>
         </div>
 
         {/* Actions à suivre */}
@@ -313,6 +338,7 @@ export function HomePage() {
                       </p>
                       <p className="flex items-center gap-1 text-xs text-[var(--color-text-muted)]">
                         {action.owner}
+                        {action.recurring && <span>· {t("Suivi régulier", "Ongoing")}</span>}
                         {action.dueDate && (
                           <>
                             <span aria-hidden>·</span>
@@ -336,56 +362,6 @@ export function HomePage() {
           )}
         </Card>
       </div>
-
-      {/* Objectifs du pilotage, par catégorie */}
-      <Card className="p-5">
-        <CardTitle
-          icon={<Target className="h-4 w-4" />}
-          action={
-            <Link to="/pilotage" className="text-xs font-semibold text-[var(--color-accent)] hover:underline">
-              {t("Piloter les objectifs", "Steer the objectives")}
-            </Link>
-          }
-        >
-          {t("Objectifs du pilotage", "Steering objectives")}
-        </CardTitle>
-        <div className="mt-4 grid gap-x-8 gap-y-5 md:grid-cols-2 [&>*]:min-w-0">
-          {CATEGORY_ORDER.map((category) => {
-            const items = computed.filter((c) => c.objective.category === category)
-            if (items.length === 0) return null
-            return (
-              <div key={category}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-accent)]">
-                  {categoryLabel(category, lang)}
-                </p>
-                <ul className="mt-2 space-y-2.5">
-                  {items.map((c) => (
-                    <li key={c.objective.id}>
-                      <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="min-w-0 truncate text-[var(--color-text)]" title={objectiveText(c.objective).label}>
-                          {objectiveText(c.objective).label}
-                        </span>
-                        <span className="shrink-0 text-xs text-[var(--color-text-muted)]">
-                          <strong className="text-[var(--color-text)]">{c.current}</strong> / {c.target}
-                        </span>
-                      </div>
-                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--color-accent-soft)]">
-                        <div
-                          className="anim-bar h-full rounded-full"
-                          style={{
-                            width: `${Math.min(100, c.percent)}%`,
-                            backgroundColor: c.status === "unlocked" ? "var(--color-success)" : "var(--color-accent)",
-                          }}
-                        />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )
-          })}
-        </div>
-      </Card>
     </div>
   )
 }

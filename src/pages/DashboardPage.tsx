@@ -11,7 +11,7 @@ import { DistributionBarChart } from "../components/charts/DistributionBarChart"
 import { DistributionPieChart } from "../components/charts/DistributionPieChart"
 import { DataTable } from "../components/dashboard/DataTable"
 import { AiReviewEditor } from "../components/ai/AiReviewEditor"
-import { averageOfNumeric, findCriterionByKeyword } from "../lib/criteria"
+import { findCriterionByKeyword } from "../lib/criteria"
 import { hasPropaleType } from "../lib/fixedFormatImport"
 import { industrialisedAgents, industrialisedCriterion } from "../lib/dashboardMetrics"
 import { IndustrialisedAgentsDialog } from "../components/common/IndustrialisedAgentsDialog"
@@ -43,7 +43,8 @@ export function DashboardPage() {
 
   const template = report.template
   const statusCriterion = template.criteria.find((c) => c.key === template.statusKey)
-  const metricCriteria = template.criteria.filter((c) => c.role === "metric")
+  // Le statut a déjà sa barre de répartition, et ses effectifs : pas de second graphique identique.
+  const charts = template.charts.filter((chart) => chart.criterionKey !== template.statusKey)
   const labelCriterion = template.criteria.find((c) => c.role === "label")
   const propaleCriterion = findCriterionByKeyword(template, "propale")
   const industrialised = industrialisedAgents(report)
@@ -56,7 +57,7 @@ export function DashboardPage() {
   }
 
   return (
-    <div className={`mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10 ${mode === "view" ? "print-page" : ""}`}>
+    <div className={`mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10 ${mode === "view" ? "print-page print-zoom" : ""}`}>
       {mode === "view" && (
         <div className="no-print mb-4 flex flex-wrap items-center justify-end gap-3">
           <Link to="/synthese" className="text-sm text-[var(--color-text-muted)] hover:underline">
@@ -128,24 +129,6 @@ export function DashboardPage() {
                 />
               </button>
             )}
-            {metricCriteria.map((c) => {
-              // Un compteur (ex: nombre de missions) se lit en total, un pourcentage en moyenne.
-              if (c.type === "number") {
-                const total = report.rows.reduce((sum, row) => {
-                  const n = Number(row[c.key])
-                  return Number.isFinite(n) ? sum + n : sum
-                }, 0)
-                return <KpiCard key={c.key} label={`${term(c.label)} (total)`} value={String(total)} />
-              }
-              const avg = averageOfNumeric(report.rows, c.key)
-              return (
-                <KpiCard
-                  key={c.key}
-                  label={`${term(c.label)} (${t("moyenne", "average")})`}
-                  value={avg === null ? "—" : `${Math.round(avg * 10) / 10}${c.type === "percent" ? "%" : ""}`}
-                />
-              )
-            })}
           </div>
 
           {statusCriterion && <RagSummary criterion={statusCriterion} rows={report.rows} />}
@@ -156,8 +139,8 @@ export function DashboardPage() {
             </div>
           ) : (
             <>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {template.charts.map((chart) => {
+              {charts.length > 0 && <div className="grid gap-4 sm:grid-cols-2">
+                {charts.map((chart) => {
                   const criterion = template.criteria.find((c) => c.key === chart.criterionKey)
                   if (!criterion) return null
                   // Titre enregistré en français dans le modèle : reconstruit à partir du critère en anglais.
@@ -192,7 +175,7 @@ export function DashboardPage() {
                     />
                   )
                 })}
-              </div>
+              </div>}
 
               {focus && labelCriterion && (
                 <CategoryFocus
@@ -205,19 +188,26 @@ export function DashboardPage() {
                 />
               )}
 
-              <div className="flex items-center justify-between">
-                <div className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-                  {t("Détail par agent", "Details by agent")}
+              <div className="print-break-before flex items-end justify-between gap-4 pt-4">
+                <div>
+                  <h2 className="text-xl font-semibold tracking-tight text-[var(--color-primary)]">{t("La maturité, agent par agent", "Maturity, agent by agent")}</h2>
+                  <p className="mt-0.5 text-sm text-[var(--color-text-muted)]">
+                    {t("Plus la case est foncée, plus l'agent est avancé. Cliquez sur une colonne pour trier.", "The darker the cell, the more advanced the agent. Click a column to sort.")}
+                  </p>
                 </div>
                 <button
                   onClick={() => setShowTable((v) => !v)}
-                  className="no-print text-xs font-medium text-[var(--color-accent)] underline"
+                  className="no-print shrink-0 text-xs font-medium text-[var(--color-accent)] hover:underline"
                 >
                   {showTable ? t("Masquer le tableau", "Hide the table") : t("Afficher le tableau", "Show the table")}
                 </button>
               </div>
 
-              {showTable && <DataTable template={template} rows={report.rows} onSelect={setSelectedAgent} />}
+              {showTable && (
+                <div className="print-annex">
+                  <DataTable template={template} rows={report.rows} onSelect={setSelectedAgent} />
+                </div>
+              )}
             </>
           )}
 

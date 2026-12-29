@@ -56,7 +56,7 @@ function GoalRing({ value, target }: { value: number; target: number }) {
 }
 
 /**
- * Chapitre 3 : notre objectif d'industrialisation et la façon dont nous pilotons les agents —
+ * Chapitre 4 : notre objectif d'industrialisation et la façon dont nous pilotons les agents —
  * objectif chiffré (pilotage), critères d'un agent industrialisé, maturité moyenne des agents sur
  * les 5 axes d'évaluation (données du dashboard) et rythme de la gouvernance.
  */
@@ -122,7 +122,7 @@ export function IndustrialisationPilotage() {
           <Factory className="pointer-events-none absolute -top-6 -right-6 h-40 w-40 text-white/[0.06]" strokeWidth={1} aria-hidden />
           <div className="relative flex flex-wrap items-center gap-6">
             <GoalRing value={industrialised} target={industrialisedTarget} />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-56">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-energy)]">
                 {goalReached ? t("Objectif atteint", "Objective reached") : t("Notre objectif", "Our objective")}
               </p>
@@ -145,7 +145,7 @@ export function IndustrialisationPilotage() {
             </div>
           </div>
 
-          <p className="relative mt-7 text-xs font-semibold uppercase tracking-[0.14em] text-white/60">{t("Un agent industrialisé, c'est", "An industrialised agent means")}</p>
+          <p className="relative mt-7 text-xs font-semibold uppercase tracking-[0.14em] text-white/60">{t("Nos cinq critères d'industrialisation", "Our five industrialisation criteria")}</p>
           <ol className="relative mt-3">
             {content.industrialisationCriteria.map((c, i) => (
               <li key={c} className="anim-rise relative flex gap-3 pb-3 last:pb-0" style={{ ["--i" as string]: i }}>
@@ -160,13 +160,13 @@ export function IndustrialisationPilotage() {
         </div>
 
         {/* Radar de maturité */}
-        <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]">
+        <div className="print-break-avoid flex flex-col rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">{t("Maturité moyenne de nos agents", "Average maturity of our agents")}</p>
           <p className="mt-1 text-xs text-[var(--color-text-muted)]">
             {t("Chaque agent est évalué sur 5 axes. Cliquez sur un axe pour voir son échelle.", "Each agent is assessed on 5 axes. Click an axis to see its scale.")}
           </p>
-          <div className="mt-2 grid items-center gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
-            <svg viewBox={`-50 -6 ${RADAR_SIZE + 100} ${RADAR_SIZE + 14}`} className="mx-auto w-full max-w-[420px] overflow-visible" role="img" aria-label={t("Radar de maturité moyenne des agents", "Radar of the agents' average maturity")}>
+          <div className="mt-2 grid flex-1 content-center items-center gap-4 print:block xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <svg viewBox={`-50 -6 ${RADAR_SIZE + 100} ${RADAR_SIZE + 14}`} className="mx-auto w-full max-w-[460px] overflow-visible" role="img" aria-label={t("Radar de maturité moyenne des agents", "Radar of the agents' average maturity")}>
               <defs>
                 <linearGradient id="pitch-radar-fill" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0" stopColor="#451dc7" stopOpacity="0.55" />

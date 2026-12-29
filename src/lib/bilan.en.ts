@@ -2,7 +2,7 @@
  * Version anglaise du contenu éditorial de la page « Bilan 2026 » (même forme que `bilan.ts`).
  */
 import type { Lang } from "../i18n"
-import { MILESTONES_2026, PERSPECTIVES_2027, type Milestone } from "./bilan"
+import { AGENDA_2027, MILESTONES_2026, PERSPECTIVES_2027, type AgendaItem, type Milestone } from "./bilan"
 
 export const MILESTONES_2026_EN: Milestone[] = [
   {
@@ -53,22 +53,33 @@ export const MILESTONES_2026_EN: Milestone[] = [
       "Objective of 10 industrialised agents achieved",
       "Target of 50 engagements using our agents exceeded",
       "10 agents published on AI Showcase",
+      "32 Claude certifications obtained, three times the target",
       "EBIOS RM (04/12) and NIS 2 (15/12) training courses built on our agents",
     ],
   },
 ]
 
-/** Chantiers annoncés pour 2027, en anglais. */
+/** Premiers rendez-vous de 2027, en anglais. */
+export const AGENDA_2027_EN: AgendaItem[] = [
+  {
+    when: "15 January",
+    items: ["The community's 2027 budget needs", "Data protection rules for engagements", "New agent videos", "Automated steering dashboard"],
+  },
+  { when: "20 January", items: ["The community's 2027 budget"] },
+  { when: "31 January", items: ["Secure vibe coding guidelines in one place", "List of the next use cases to build"] },
+  { when: "First quarter", items: ["Cyber threat intelligence (CTI) agent industrialised"] },
+]
+
+/** Ambitions pour 2027, en anglais. */
 export const PERSPECTIVES_2027_EN = [
-  "Frame the community's 2027 budget (events, development, tokens, machines), due 20 January",
-  "Industrialise the cyber threat intelligence (CTI) agent in the first quarter",
-  "Set data protection rules for agents used in engagements",
+  "Give every agent a clear data protection framework, so it can be used in engagements sooner",
+  "Complete demo modes and standard proposals, to show and sell more agents",
   "Grow the catalogue with the community's new initiatives",
 ]
 
 /** Contenu éditorial du bilan dans la langue demandée. */
-export function bilanContent(lang: Lang): { milestones: Milestone[]; perspectives: string[] } {
+export function bilanContent(lang: Lang): { milestones: Milestone[]; agenda: AgendaItem[]; perspectives: string[] } {
   return lang === "en"
-    ? { milestones: MILESTONES_2026_EN, perspectives: PERSPECTIVES_2027_EN }
-    : { milestones: MILESTONES_2026, perspectives: PERSPECTIVES_2027 }
+    ? { milestones: MILESTONES_2026_EN, agenda: AGENDA_2027_EN, perspectives: PERSPECTIVES_2027_EN }
+    : { milestones: MILESTONES_2026, agenda: AGENDA_2027, perspectives: PERSPECTIVES_2027 }
 }

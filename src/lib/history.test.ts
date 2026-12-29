@@ -99,12 +99,12 @@ describe("historique des mises à jour", () => {
     expect(nov19.dashboard.map((c) => [c.label, c.from, c.to])).toEqual([["Agents utilisables en mission", 7, 8]])
   })
 
-  it("compare le fichier du 06/12 à celui du 29/12 : certifications et missions en hausse, agents disponibles revus", () => {
+  it("compare le fichier du 06/12 à celui du 29/12 : certifications, missions et guidelines en hausse", () => {
     expect([latest.from, latest.to]).toEqual(["2026-12-06", "2026-12-29"])
     expect(byId(latest.progress)).toEqual({
       certifications_claude: [12, 32],
-      agents_disponibles: [14, 12],
       missions_avec_agents: [52, 56],
+      guidelines_cicd: [10, 60],
     })
     expect(latest.targetRevisions).toEqual([])
     expect(latest.dashboard.map((c) => [c.label, c.from, c.to])).toEqual([["Missions réalisées (somme par agent)", 52, 56]])

@@ -1,5 +1,5 @@
 import type { Lang } from "./index"
-import type { ActionStatus } from "../lib/actions"
+import type { ActionItem, ActionStatus } from "../lib/actions"
 import type { PilotageCategory, PilotageObjective, PilotageOwner, VisiblePilotageStatus } from "../lib/pilotage"
 import { ACTION_STATUS_LABELS } from "../lib/actions"
 import { CATEGORY_LABELS, OWNER_LABELS, VISIBLE_STATUS_LABELS } from "../lib/pilotage"
@@ -105,3 +105,9 @@ export const categoryLabel = (c: PilotageCategory, lang: Lang) => (lang === "en"
 export const ownerLabel = (o: PilotageOwner, lang: Lang) => (lang === "en" ? OWNER_EN[o] : OWNER_LABELS[o])
 export const visibleStatusLabel = (s: VisiblePilotageStatus, lang: Lang) => (lang === "en" ? VISIBLE_STATUS_EN[s] : VISIBLE_STATUS_LABELS[s])
 export const actionStatusLabel = (s: ActionStatus, lang: Lang) => (lang === "en" ? ACTION_STATUS_EN[s] : ACTION_STATUS_LABELS[s])
+
+/** Échéance d'une action : « Suivi régulier » pour une action de fond, « — » si aucune date n'est donnée. */
+export function actionDueLabel(action: ActionItem, lang: Lang, date: (iso: string) => string): string {
+  if (action.recurring) return lang === "en" ? "Ongoing" : "Suivi régulier"
+  return action.dueDate ? date(action.dueDate) : "—"
+}

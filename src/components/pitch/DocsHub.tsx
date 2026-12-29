@@ -39,7 +39,7 @@ export function DocsHub() {
         </div>
       </div>
 
-      <ul className="stagger relative mt-6 grid flex-1 grid-cols-2 content-center gap-2.5 sm:grid-cols-4">
+      <ul className="stagger relative mt-6 grid flex-1 auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-4">
         {COMMUNITY_DOCS.map((doc) => {
           const Icon = DOC_ICONS[doc.icon]
           return (

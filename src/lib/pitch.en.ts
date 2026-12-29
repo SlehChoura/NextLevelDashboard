@@ -1,6 +1,7 @@
 import type { Lang } from "../i18n"
 import {
   AGENT_PRINCIPLES,
+  CLIENT_NEEDS,
   COMMUNITY_DOCS,
   DEMO_SCENARIOS,
   INDUSTRIALISATION_CRITERIA,
@@ -8,6 +9,7 @@ import {
   PATH_COMPARISON,
   VIBE_CHAIN,
   type ChainStep,
+  type ClientNeed,
   type CommunityDoc,
   type DemoScenario,
   type Principle,
@@ -252,6 +254,69 @@ export const DEMO_SCENARIOS_EN: DemoScenario[] = [
   },
 ]
 
+const CLIENT_NEEDS_EN: ClientNeed[] = [
+  {
+    code: "UC8",
+    question: "Are we ready to live through a cyber crisis?",
+    answer: "Designs immersive crisis exercises and generates their content: emails, press articles, messages, calls.",
+    gain: "Weeks of preparation cut down to a few hours, with your own AI models if you wish.",
+  },
+  {
+    code: "UC6",
+    question: "Would our web applications withstand an attack?",
+    answer: "Takes on the repetitive tasks of a web penetration test, with a high level of confidentiality.",
+    gain: "Pentesters spend their time on complex attacks, where the value lies.",
+  },
+  {
+    code: "UC4",
+    question: "How do we build security into every project?",
+    answer: "Guides project teams through each phase, and reviews architecture documents and the cyber clauses in contracts.",
+    gain: "A compliance report, and a prioritised remediation plan built from your vulnerability scans.",
+  },
+  {
+    code: "UC9",
+    question: "How can we run our risk analyses faster?",
+    answer: "Speeds up EBIOS RM analyses using the engagement's data and documents.",
+    gain: "Structured deliverables, generated automatically and then reviewed by an expert.",
+  },
+  {
+    code: "UC1",
+    question: "Where do we stand compared with others?",
+    answer: "Fills in the audit questionnaire from workshop discussions, then compares your results with the Wavestone benchmark.",
+    gain: "A detailed analysis of your strengths and weaknesses, delivered sooner.",
+  },
+  {
+    code: "UC11",
+    question: "How do we track NIS 2 across all our countries?",
+    answer: "Reads around 80 official and press sources every week on how NIS 2 is transposed in 29 European countries.",
+    gain: "Updates validated by experts, and reports ready to present.",
+  },
+  {
+    code: "UC7",
+    question: "Is our identity data slowing down our IAM projects?",
+    answer: "Works out the structure and rules actually applied in your Active Directory, Workday, Entra ID or HR extracts.",
+    gain: "Weeks of investigation become a few minutes, and no data leaves your environment.",
+  },
+  {
+    code: "UC10",
+    question: "Are our access rights consistent?",
+    answer: "Checks identity quality, maps segregation of duties and runs role mining campaigns.",
+    gain: "Everything stays in the browser: nothing to install, and no data leaves the workstation.",
+  },
+  {
+    code: "UC12",
+    question: "Who has access to our cloud, humans and machines?",
+    answer: "Analyses cloud identities and access, including non-human identities.",
+    gain: "A single reading of your Entra ID, AWS and GCP data.",
+  },
+  {
+    code: "UC13",
+    question: "What do we really detect?",
+    answer: "Combines your context, threat intelligence and your detection rules.",
+    gain: "A MITRE ATT&CK map of your coverage, showing where to strengthen detection.",
+  },
+]
+
 export interface PitchContent {
   communityDocs: CommunityDoc[]
   vibeChain: ChainStep[]
@@ -261,6 +326,7 @@ export interface PitchContent {
   /** Mêmes axes et même ordre que MATURITY_AXES (l'axe français sert à retrouver la colonne). */
   maturityAxes: { axis: string; levels: { score: string; label: string }[] }[]
   demoScenarios: DemoScenario[]
+  clientNeeds: ClientNeed[]
 }
 
 const PITCH_FR: PitchContent = {
@@ -271,6 +337,7 @@ const PITCH_FR: PitchContent = {
   industrialisationCriteria: INDUSTRIALISATION_CRITERIA,
   maturityAxes: MATURITY_AXES,
   demoScenarios: DEMO_SCENARIOS,
+  clientNeeds: CLIENT_NEEDS,
 }
 
 const PITCH_EN: PitchContent = {
@@ -281,6 +348,7 @@ const PITCH_EN: PitchContent = {
   industrialisationCriteria: INDUSTRIALISATION_CRITERIA_EN,
   maturityAxes: MATURITY_AXES_EN,
   demoScenarios: DEMO_SCENARIOS_EN,
+  clientNeeds: CLIENT_NEEDS_EN,
 }
 
 /** Contenu éditorial du pitch dans la langue demandée. */

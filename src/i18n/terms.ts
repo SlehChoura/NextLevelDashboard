@@ -44,3 +44,21 @@ export function translateTerm(text: string, lang: Lang): string {
   if (lang !== "en") return text
   return TERMS_EN[key(text)] ?? text
 }
+
+/** Libellés courts pour les tableaux denses (en-têtes et statuts longs du fichier de suivi). */
+const SHORT_TERMS: Record<string, [string, string]> = {
+  "nos agents ai4cyb": ["Agent", "Agent"],
+  status: ["Statut", "Status"],
+  "ready to market": ["Ready to market", "Ready to market"],
+  "nombre de missions realisees": ["Missions", "Engagements"],
+  "publication dans le showcase ai": ["AI Showcase", "AI Showcase"],
+  "agent industrialise": ["Industrialisé", "Industrialised"],
+  "propale type": ["Propale type", "Proposal"],
+  "utilisable en mission operationnelle": ["Utilisable", "Usable"],
+}
+
+/** Version courte d'un libellé connu ; à défaut, sa traduction habituelle. */
+export function shortTerm(text: string, lang: Lang): string {
+  const short = SHORT_TERMS[key(text)]
+  return short ? short[lang === "en" ? 1 : 0] : translateTerm(text, lang)
+}

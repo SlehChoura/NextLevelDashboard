@@ -26,7 +26,7 @@ export function ClientReadyAgents({
   if (matches.length === 0) return null
 
   return (
-    <div className="print-break-avoid rounded-xl border border-[var(--color-accent)]/25 bg-[var(--color-accent)]/[0.04] p-5 shadow-sm">
+    <div className="print-break-avoid rounded-[var(--radius-card)] border border-[var(--color-accent)]/25 bg-[var(--color-accent)]/[0.04] p-5 shadow-sm">
       <div className="text-xs font-semibold uppercase tracking-wide text-[var(--color-accent)]">
         {t("Nos agents utilisables en mission opérationnelle", "Our agents usable in live engagements")} ({matches.length})
       </div>
@@ -35,7 +35,7 @@ export function ClientReadyAgents({
           {t("Cliquez sur un agent pour découvrir sa fiche.", "Click an agent to view its profile.")}
         </p>
       )}
-      <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {matches.map((row) => (
           <button
             type="button"

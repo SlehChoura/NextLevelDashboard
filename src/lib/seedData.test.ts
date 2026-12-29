@@ -29,7 +29,9 @@ describe("données initiales", () => {
       "Créer une liste de critères d'usecases pour les DAIS",
     ])
     for (const a of SEED_ACTIONS) {
-      expect(a.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      // Un suivi régulier n'a pas de date de fin ; toute autre action en a une.
+      if (a.recurring) expect(a.dueDate).toBe("")
+      else expect(a.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
       expect(a.id.startsWith(SEED_ACTION_PREFIX)).toBe(true)
     }
     expect(new Set(SEED_ACTIONS.map((a) => a.id)).size).toBe(SEED_ACTIONS.length)
@@ -190,10 +192,11 @@ describe("mise à jour des données de référence (fichier du 14/10)", () => {
     expect(byId).toMatchObject({
       consultants_vibe_coding: [300, 250],
       certifications_claude: [32, 10],
-      agents_disponibles: [12, 20],
+      agents_disponibles: [14, 20],
       agents_industrialises: [10, 10],
       missions_avec_agents: [56, 50],
       licences_claude: [27, 25],
+      guidelines_cicd: [60, 100],
       demo_ai_showcase: [6, 10],
     })
   })
@@ -220,7 +223,7 @@ describe("mise à jour des données de référence (fichier du 14/10)", () => {
   })
 
   it("considère un import fait plus tôt le même jour comme plus ancien que les données de référence", () => {
-    // Deux versions du fichier ont été intégrées le 14/10 : un import du matin est dépassé.
+    // Deux versions du fichier ont été intégrées le 29/12 : un import de la première est dépassé.
     expect(refreshDashboard({ ...SEED_REPORT, rows: [] }, "2026-12-29T19:00:00.000Z").rows).toHaveLength(14)
     const later = { ...SEED_REPORT, rows: [] }
     expect(refreshDashboard(later, "2026-12-29T21:00:00.000Z")).toBe(later)

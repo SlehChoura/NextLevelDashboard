@@ -7,7 +7,7 @@ import { makeId } from "./id"
 import { DASHBOARD_HEADERS } from "./seedData"
 import { checkCombinedWorkbook } from "./workbookCheck"
 import { getOption } from "./criteria"
-import { cellNumber, parseDateCell } from "./cellParsing"
+import { cellNumber, isRecurringDue, parseDateCell, RECURRING_DUE_LABEL } from "./cellParsing"
 import type { Criterion, DataRow, ReportData } from "../types"
 import {
   ACT_COL_DUE_DATE,
@@ -91,7 +91,7 @@ function readPilotageSheet(workbook: XLSX.WorkBook): PilotageImportResult | null
 
 function buildActionsRows(actions: ActionItem[]) {
   const objectiveLabel = new Map(PILOTAGE_OBJECTIVES.map((o) => [o.id, o.label]))
-  const source =
+  const source: ActionItem[] =
     actions.length > 0
       ? actions
       : [
@@ -111,7 +111,7 @@ function buildActionsRows(actions: ActionItem[]) {
     [ACT_COL_OBJECTIVE_KEY]: a.objectiveId,
     [ACT_COL_OBJECTIVE_LABEL]: objectiveLabel.get(a.objectiveId) ?? "",
     [ACT_COL_STATUS]: ACTION_STATUS_LABELS[a.status],
-    [ACT_COL_DUE_DATE]: a.dueDate,
+    [ACT_COL_DUE_DATE]: a.recurring ? RECURRING_DUE_LABEL : a.dueDate,
   }))
 }
 
@@ -186,7 +186,9 @@ function readActionsSheet(workbook: XLSX.WorkBook, existingActions: ActionItem[]
     if (unmatched) unmatchedObjectives.push(title)
 
     // Une échéance illisible n'efface pas celle déjà connue (une cellule vide, elle, la retire).
-    let dueDate = parseDateCell(row[ACT_COL_DUE_DATE])
+    // « Suivi régulier sans date de fin » n'est pas une date illisible : l'action devient récurrente.
+    const recurring = isRecurringDue(row[ACT_COL_DUE_DATE])
+    let dueDate = recurring ? "" : parseDateCell(row[ACT_COL_DUE_DATE])
     if (dueDate === null) {
       unreadableDueDates.push(title)
       dueDate = existing?.dueDate ?? ""
@@ -199,6 +201,7 @@ function readActionsSheet(workbook: XLSX.WorkBook, existingActions: ActionItem[]
       objectiveId,
       status: resolveActionStatus(String(row[ACT_COL_STATUS] ?? "")),
       dueDate,
+      ...(recurring ? { recurring } : {}),
     })
   }
 

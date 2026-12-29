@@ -1,18 +1,18 @@
-import { useMemo, type ReactNode } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import {
   ArrowRight,
   BookOpen,
   Bot,
-  Briefcase,
+  CalendarDays,
+  Check,
   CheckCircle2,
-  Compass,
-  Factory,
   FileDown,
   GraduationCap,
-  Heart,
+  Hammer,
   Landmark,
-  Medal,
-  Sparkles,
+  Megaphone,
+  Play,
+  Rocket,
   Trophy,
   type LucideIcon,
 } from "lucide-react"
@@ -23,51 +23,73 @@ import { useHistoryStore } from "../store/historyStore"
 import { dashboardMetrics } from "../lib/dashboardMetrics"
 import { averageOfNumeric, findCriterionByKeyword } from "../lib/criteria"
 import { computeStatus, PILOTAGE_OBJECTIVES, progressPercent } from "../lib/pilotage"
-import { AGENT_PROFILES, agentDisplayName, findAgentProfile } from "../lib/agentProfiles"
+import { agentPortfolio, countMakers } from "../lib/agentPortfolio"
 import { COMMUNITY_DOCS } from "../lib/pitch"
 import { INITIATIVES } from "../lib/initiatives"
 import { bilanContent } from "../lib/bilan.en"
+import { themeLabel } from "../lib/pitch.en"
+import { THEME_ICONS } from "../components/pitch/themeIcons"
 import { CountUp } from "../components/ui/CountUp"
 import { LineConcept } from "../components/ui/LineConcept"
-import { Sparkline } from "../components/ui/Sparkline"
+import { AgentConstellation } from "../components/story/AgentConstellation"
+import { TrajectoryChart } from "../components/story/TrajectoryChart"
+import { BilanStory } from "../components/bilan/BilanStory"
+import { FinishLine } from "../components/bilan/FinishLine"
+import { MissionsRanking } from "../components/bilan/MissionsRanking"
+import { PeopleGrid } from "../components/bilan/PeopleGrid"
 import { useI18n } from "../i18n"
-import { categoryLabel } from "../i18n/shared"
 
-/** Personnes distinctes citées comme porteurs ou membres d'équipe des agents (rôles retirés). */
-function countContributors(): number {
-  const names = new Set<string>()
-  for (const p of AGENT_PROFILES) {
-    for (const raw of [p.owner, ...p.team]) {
-      const name = raw.replace(/\(.*?\)/g, "").trim().toLowerCase()
-      if (name) names.add(name.normalize("NFD").replace(/[̀-ͯ]/g, ""))
-    }
-  }
-  return names.size
-}
+/** Indicateurs proposés sur la courbe de l'année, le plus parlant d'abord. */
+const TRAJECTORY_IDS = ["missions_avec_agents", "certifications_claude", "agents_industrialises", "agents_disponibles", "publication_ai_showcase", "licences_claude"]
 
-function SectionTitle({ eyebrow, title, intro }: { eyebrow: string; title: string; intro?: string }) {
+const MILESTONE_ICONS: LucideIcon[] = [Hammer, GraduationCap, Megaphone, Rocket, Trophy]
+
+function SectionTitle({ title, intro }: { title: string; intro?: string }) {
   return (
-    <div className="mb-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">{eyebrow}</p>
-      <h2 className="mt-1 text-2xl font-semibold text-[var(--color-text)] sm:text-3xl">{title}</h2>
-      {intro && <p className="mt-1 max-w-3xl text-sm text-[var(--color-text-muted)] sm:text-base">{intro}</p>}
+    <div className="mb-7">
+      <h2 className="text-3xl font-semibold tracking-tight text-balance text-[var(--color-primary)] sm:text-4xl">{title}</h2>
+      {intro && <p className="mt-2 max-w-3xl text-base text-[var(--color-text-muted)]">{intro}</p>}
     </div>
   )
 }
 
-interface Chantier {
-  icon: LucideIcon
-  title: string
-  value: number
-  suffix?: string
-  caption: string
-  facts: ReactNode[]
+function Facts({ items, dark = false }: { items: string[]; dark?: boolean }) {
+  return (
+    <ul className="space-y-2">
+      {items.map((fact) => (
+        <li key={fact} className={`flex gap-2 text-sm ${dark ? "text-white/85" : "text-[var(--color-text-muted)]"}`}>
+          <CheckCircle2 className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? "text-[var(--color-energy)]" : "text-[var(--color-success)]"}`} aria-hidden />
+          {fact}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Tuile d'un chantier : un chiffre en vedette, une phrase, puis un visuel propre au sujet. */
+function Tile({ title, value, caption, dark = false, className = "", children }: { title: string; value: number; caption: string; dark?: boolean; className?: string; children: ReactNode }) {
+  return (
+    <article
+      className={`print-break-avoid flex min-w-0 flex-col rounded-3xl p-6 sm:p-8 ${dark ? "print-exact text-white shadow-[var(--shadow-raised)]" : "border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]"} ${className}`}
+      style={dark ? { background: "var(--gradient-brand)" } : undefined}
+    >
+      <h3 className={`text-base font-semibold ${dark ? "text-white/80" : "text-[var(--color-accent)]"}`}>{title}</h3>
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
+        <span className={`text-6xl leading-none font-semibold tracking-tight tabular-nums ${dark ? "" : "text-[var(--color-primary)]"}`}>
+          <CountUp value={value} />
+        </span>
+        <span className={`text-base font-medium ${dark ? "text-white" : "text-[var(--color-text)]"}`}>{caption}</span>
+      </p>
+      <div className="mt-6 flex flex-1 flex-col justify-between gap-6">{children}</div>
+    </article>
+  )
 }
 
 /**
  * Bilan de l'année 2026 de la communauté AI4CYB Makers, à partager avec la direction et le
- * management : chiffres de l'année (données de l'application), temps forts, réussites par chantier,
- * progression depuis le premier point de suivi, palmarès des agents et cap 2027. Exportable en PDF.
+ * management : la constellation des agents, la courbe de l'année, les réussites par chantier, les temps
+ * forts, les objectifs et le cap 2027. Les chiffres viennent des données de l'application. La page
+ * s'exporte en PDF et se raconte en plein écran (« Revivre 2026 »).
  */
 export function BilanPage() {
   const report = useReportStore((s) => s.report)
@@ -76,11 +98,13 @@ export function BilanPage() {
   const actions = useActionsStore((s) => s.actions)
   const snapshots = useHistoryStore((s) => s.snapshots)
   const { t, lang, n: count, date, objective: objText } = useI18n()
-  const { milestones: MILESTONES_2026, perspectives: PERSPECTIVES_2027 } = bilanContent(lang)
-  /** Jour et mois (« 30/09 ») d'une date ISO. */
-  const dayMonth = (iso: string) => date(iso, { day: "2-digit", month: "2-digit" })
+  const { milestones, agenda, perspectives } = bilanContent(lang)
+  const [trajectoryId, setTrajectoryId] = useState(TRAJECTORY_IDS[0])
+  const [storyOpen, setStoryOpen] = useState(false)
 
   const metrics = dashboardMetrics(report)
+  const agents = useMemo(() => agentPortfolio(report), [report])
+  const makers = useMemo(() => countMakers(), [])
   const value = (id: string) => values[id] ?? PILOTAGE_OBJECTIVES.find((o) => o.id === id)?.defaultCurrent ?? 0
   const target = (id: string) => targets[id] ?? PILOTAGE_OBJECTIVES.find((o) => o.id === id)?.target ?? 0
 
@@ -89,9 +113,10 @@ export function BilanPage() {
     const goal = target(o.id)
     return { objective: o, current, goal, reached: computeStatus(o, current, goal) === "unlocked", percent: progressPercent(o, current, goal) }
   })
+  // Les succès d'abord, puis les objectifs ouverts du plus au moins avancé.
+  const race = objectives.slice().sort((a, b) => Number(b.reached) - Number(a.reached) || b.percent - a.percent)
   const reachedCount = objectives.filter((o) => o.reached).length
   const doneActions = actions.filter((a) => a.status === "done").length
-  const contributors = useMemo(() => countContributors(), [])
 
   const maturity = (axis: string) => {
     const criterion = findCriterionByKeyword(report.template, axis)
@@ -99,479 +124,397 @@ export function BilanPage() {
     return avg === null ? 0 : Math.round(avg)
   }
 
-  // Missions par agent (dashboard), pour le palmarès.
-  const missionsCriterion = findCriterionByKeyword(report.template, "mission")
-  const ranking = report.rows
-    .map((row) => {
-      const profile = findAgentProfile(String(row.label ?? ""))
-      const n = missionsCriterion ? Number(row[missionsCriterion.key]) : 0
-      return { name: agentDisplayName(profile, String(row.label ?? "")), missions: Number.isFinite(n) ? n : 0 }
-    })
-    .filter((r) => r.missions > 0)
-    .sort((a, b) => b.missions - a.missions)
-  const topMissions = ranking[0]?.missions ?? 1
-
-  // Progression depuis le premier point de suivi.
-  const firstDate = snapshots[0]?.date
-  const progressionIds = ["agents_disponibles", "agents_industrialises", "missions_avec_agents", "publication_ai_showcase", "licences_claude", "demo_ai_showcase"]
-  const progression = progressionIds.map((id) => {
-    const objective = PILOTAGE_OBJECTIVES.find((o) => o.id === id)!
-    const points = snapshots.filter((s) => s.values[id] !== undefined).map((s) => ({ date: s.date, value: s.values[id] }))
-    const from = points[0]?.value ?? 0
-    const to = value(id)
-    return { objective, points, from, to, since: points[0]?.date }
-  })
-
-  const chantiers: Chantier[] = [
-    {
-      icon: GraduationCap,
-      title: t("Formation", "Training"),
-      value: value("consultants_vibe_coding"),
-      caption: t(
-        `consultants formés au vibe coding (cible ${target("consultants_vibe_coding")})`,
-        `consultants trained in vibe coding (target ${target("consultants_vibe_coding")})`,
-      ),
-      facts: [
-        t(
-          `${value("certifications_claude")} certifications Claude obtenues (cible ${target("certifications_claude")})`,
-          `${value("certifications_claude")} Claude certifications obtained (target ${target("certifications_claude")})`,
-        ),
-        t(
-          `${value("bt_academy_transformees")} BT Academies transformées par l'IA sur ${target("bt_academy_transformees")}, et une Cyber Academy qui intègre l'IA`,
-          `${value("bt_academy_transformees")} BT Academies transformed by AI out of ${target("bt_academy_transformees")}, and a Cyber Academy that includes AI`,
-        ),
-        t(
-          `Formation des agents à ${maturity("formation")} % de maturité en moyenne`,
-          `Agent training at ${maturity("formation")}% maturity on average`,
-        ),
-      ],
-    },
-    {
-      icon: Bot,
-      title: t("Développement d'agents", "Agent development"),
-      value: metrics.agents,
-      caption: t("agents développés par la communauté", "agents developed by the community"),
-      facts: [
-        t(`${value("licences_claude")} makers équipés de Claude Code`, `${value("licences_claude")} makers equipped with Claude Code`),
-        t(`${value("demo_ai_showcase")} agents dotés d'un mode démo`, `${value("demo_ai_showcase")} agents with a demo mode`),
-        `${count(INITIATIVES.length, ["nouvelle initiative", "nouvelles initiatives"], ["new initiative", "new initiatives"])} ${t("déjà en préparation", "already in preparation")}`,
-      ],
-    },
-    {
-      icon: BookOpen,
-      title: "Documentation",
-      value: COMMUNITY_DOCS.length,
-      caption: t("guides pour accompagner chaque maker", "guides to support every maker"),
-      facts: [
-        t(
-          `Chaîne CI/CD documentée à ${value("description_cicd")} %, avec son guide d'utilisation`,
-          `CI/CD pipeline ${value("description_cicd")}% documented, with its user guide`,
-        ),
-        t(
-          `Documentation des agents à ${maturity("documentation")} % de maturité en moyenne`,
-          `Agent documentation at ${maturity("documentation")}% maturity on average`,
-        ),
-        t(
-          "Un site de la communauté, de l'installation du poste à l'agent en mission",
-          "A community website, from workstation set-up to agents in live engagements",
-        ),
-      ],
-    },
-    {
-      icon: Landmark,
-      title: t("Gouvernance", "Governance"),
-      value: PILOTAGE_OBJECTIVES.length,
-      caption: t("indicateurs suivis dans un pilotage partagé", "indicators tracked through shared steering"),
-      facts: [
-        t(`${actions.length} actions pilotées, dont ${doneActions} terminées`, `${actions.length} actions steered, ${doneActions} of them completed`),
-        firstDate
-          ? t(`${snapshots.length} points de suivi depuis le ${dayMonth(firstDate)}`, `${snapshots.length} progress reviews since ${dayMonth(firstDate)}`)
-          : t(`${snapshots.length} points de suivi`, `${snapshots.length} progress reviews`),
-        t("Un dashboard de gouvernance et une synthèse pour le comité", "A governance dashboard and a summary for the committee"),
-      ],
-    },
-    {
-      icon: Factory,
-      title: "Industrialisation",
-      value: value("agents_industrialises"),
-      caption: t(
-        `agents industrialisés (objectif ${target("agents_industrialises")})`,
-        `industrialised agents (objective ${target("agents_industrialises")})`,
-      ),
-      facts: [
-        t(`${value("publication_ai_showcase")} agents publiés sur AI Showcase`, `${value("publication_ai_showcase")} agents published on AI Showcase`),
-        t(
-          `Chaîne CI/CD disponible à ${value("disponibilite_cicd")} %, déploiement via Parallax`,
-          `CI/CD pipeline ${value("disponibilite_cicd")}% available, deployment via Parallax`,
-        ),
-        t("5 critères exigeants pour qu'un agent soit dit industrialisé", "5 demanding criteria before an agent counts as industrialised"),
-      ],
-    },
-    {
-      icon: Briefcase,
-      title: t("Utilisation en mission", "Use in engagements"),
-      value: value("missions_avec_agents"),
-      caption: t(
-        `missions utilisant nos agents (cible ${target("missions_avec_agents")})`,
-        `engagements using our agents (target ${target("missions_avec_agents")})`,
-      ),
-      facts: [
-        t(`${metrics.ready} agents utilisables en mission opérationnelle`, `${metrics.ready} agents usable in live engagements`),
-        ranking[0]
-          ? t(`${ranking[0].name} en tête, avec ${ranking[0].missions} missions`, `${ranking[0].name} leads, with ${ranking[0].missions} engagements`)
-          : t("Des agents utilisés chez nos clients", "Agents used at our clients"),
-        t(`${metrics.propale} agents avec une proposition commerciale type`, `${metrics.propale} agents with a standard proposal`),
-      ],
-    },
-  ]
+  const industrialised = agents.filter((a) => a.industrialised)
+  const used = agents.filter((a) => a.missions > 0)
+  const seriesOf = (id: string) => snapshots.filter((s) => s.values[id] !== undefined).map((s) => ({ date: s.date, value: s.values[id] }))
+  const trajectory = PILOTAGE_OBJECTIVES.find((o) => o.id === trajectoryId)!
+  const trajectoryPoints = seriesOf(trajectoryId)
+  const trajectoryFrom = trajectoryPoints[0]?.value ?? 0
+  const trajectoryTo = trajectoryPoints.at(-1)?.value ?? 0
+  const missionPoints = seriesOf("missions_avec_agents")
+  const dayMonth = (iso: string) => date(iso, { day: "2-digit", month: "2-digit" })
 
   const heroStats = [
     { value: metrics.agents, label: t("agents développés", "agents developed") },
     { value: value("missions_avec_agents"), label: t("missions avec nos agents", "engagements with our agents") },
     { value: value("consultants_vibe_coding"), label: t("consultants formés", "consultants trained") },
+    { value: makers, label: t("makers dans les équipes d'agents", "makers in the agent teams") },
     { value: reachedCount, label: t(`objectifs atteints sur ${objectives.length}`, `objectives achieved out of ${objectives.length}`) },
   ]
 
-  const openObjectives = objectives.filter((o) => !o.reached)
-
   return (
-    <div className="print-page mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
-      {/* Ouverture */}
+    <div className="print-page print-zoom-review mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+      {/* Ouverture : la promesse à gauche, la constellation de la communauté à droite. */}
       <section
-        className="print-exact relative overflow-hidden rounded-[28px] px-6 py-12 text-white shadow-[var(--shadow-raised)] sm:px-10 lg:px-14 lg:py-16"
-        style={{ background: "var(--gradient-brand)" }}
+        className="print-exact relative overflow-hidden rounded-[32px] text-white shadow-[var(--shadow-raised)]"
+        style={{ background: "radial-gradient(110% 100% at 90% 0%, #4a21d0 0%, #2c1680 45%, #130835 100%)" }}
       >
-        <LineConcept className="absolute inset-x-0 bottom-0 h-1/2 w-full opacity-35" />
-        {/* Confettis : quelques éclats qui flottent autour du trophée. */}
-        <div className="pointer-events-none absolute inset-0 no-print" aria-hidden>
-          {Array.from({ length: 14 }, (_, i) => (
-            <span
-              key={i}
-              className="bilan-confetti absolute block rounded-sm"
-              style={{
-                left: `${(i * 37) % 100}%`,
-                top: `${(i * 53) % 90}%`,
-                width: i % 3 === 0 ? 10 : 6,
-                height: i % 3 === 0 ? 4 : 6,
-                background: i % 2 === 0 ? "#04f06a" : "rgba(255,255,255,0.7)",
-                animationDelay: `${(i % 7) * 0.6}s`,
-              }}
-            />
-          ))}
-        </div>
-        <div className="relative flex flex-wrap items-start justify-between gap-6">
-          <div className="max-w-3xl">
-            <p className="anim-rise inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/85">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--color-energy)]" aria-hidden />
-              {t("Bilan 2026", "2026 review")} · AI4CYB Makers
-            </p>
-            <h1 className="anim-rise mt-5 text-3xl leading-tight font-semibold sm:text-5xl" style={{ ["--i" as string]: 1 }}>
-              {lang === "en" ? (
-                <>
-                  2026, the year our AI agents <span className="text-[var(--color-energy)]">went from idea to live engagement</span>.
-                </>
-              ) : (
-                <>
-                  2026, l'année où nos agents IA sont <span className="text-[var(--color-energy)]">passés de l'idée à la mission</span>.
-                </>
-              )}
+        <div className="grid items-center gap-6 px-6 pt-10 pb-6 sm:px-10 lg:px-12 xl:grid-cols-[1fr_1.08fr] print:grid-cols-2">
+          <div>
+            <p className="anim-rise text-base font-semibold text-white/75">{t("Bilan 2026 de la communauté AI4CYB Makers", "2026 review of the AI4CYB Makers community")}</p>
+            <h1 className="anim-rise mt-4 text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-[54px] print:text-3xl" style={{ ["--i" as string]: 1 }}>
+              {t("L'année où nos agents IA sont passés ", "The year our AI agents went ")}
+              <span className="text-[var(--color-energy)]">{t("de l'idée à la mission", "from idea to engagement")}</span>
             </h1>
-            <p className="anim-rise mt-5 max-w-2xl text-base text-white/80 sm:text-lg" style={{ ["--i" as string]: 2 }}>
+            <p className="anim-rise mt-5 max-w-xl text-base text-white/80 sm:text-lg" style={{ ["--i" as string]: 2 }}>
               {t(
-                "Merci à toute la communauté : des consultants formés, des agents industrialisés et utilisés chez nos clients, une gouvernance qui fait progresser chaque projet.",
-                "Thank you to the whole community: consultants trained, agents industrialised and used at our clients, and governance that moves every project forward.",
+                "Des consultants formés, des agents industrialisés et utilisés chez nos clients, une gouvernance qui fait progresser chaque projet. Merci à toutes et à tous.",
+                "Consultants trained, agents industrialised and used at our clients, and governance that moves every project forward. Thank you, everyone.",
               )}
             </p>
+            <div className="no-print anim-rise mt-8 flex flex-wrap gap-3" style={{ ["--i" as string]: 3 }}>
+              <button
+                type="button"
+                onClick={() => setStoryOpen(true)}
+                className="inline-flex items-center gap-2 rounded-full bg-[var(--color-energy)] px-6 py-3 text-sm font-semibold text-[var(--color-primary-dark)] transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                <Play className="h-4 w-4 fill-current" aria-hidden />
+                {t("Revivre 2026 en plein écran", "Relive 2026 full screen")}
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 rounded-full border border-white/35 px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10"
+              >
+                <FileDown className="h-4 w-4" aria-hidden />
+                {t("Exporter en PDF", "Export to PDF")}
+              </button>
+            </div>
           </div>
-          <div className="pitch-float flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl bg-white/10 sm:h-28 sm:w-28">
-            <Trophy className="h-12 w-12 text-[var(--color-energy)] sm:h-14 sm:w-14" strokeWidth={1.5} aria-hidden />
-          </div>
+          <AgentConstellation legend />
         </div>
 
-        <dl className="relative mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 border-t border-white/15 bg-white/[0.05] sm:grid-cols-3 sm:px-4 lg:grid-cols-5 lg:px-6 print:grid-cols-5">
           {heroStats.map((stat, i) => (
-            <div
-              key={stat.label}
-              className="anim-rise flex flex-col-reverse rounded-2xl border border-white/15 bg-white/[0.08] px-5 py-5 backdrop-blur-sm"
-              style={{ ["--i" as string]: 3 + i }}
-            >
-              <dt className="mt-1 text-sm text-white/75">{stat.label}</dt>
-              <dd className="text-4xl font-semibold tabular-nums sm:text-5xl">
+            <div key={stat.label} className="anim-rise flex flex-col-reverse justify-end px-6 py-5" style={{ ["--i" as string]: 3 + i }}>
+              <dt className="mt-1 text-sm leading-snug text-white/75">{stat.label}</dt>
+              <dd className="text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
                 <CountUp value={stat.value} />
               </dd>
             </div>
           ))}
         </dl>
+      </section>
 
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="no-print relative mt-8 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-primary)] transition-transform duration-200 hover:-translate-y-0.5"
-        >
-          <FileDown className="h-4 w-4" aria-hidden />
-          {t("Exporter en PDF", "Export to PDF")}
-        </button>
+      {/* La courbe de l'année */}
+      {trajectoryPoints.length > 1 && (
+        <section className="print-break-avoid mt-16">
+          <SectionTitle
+            title={
+              trajectoryTo > trajectoryFrom
+                ? t(`De ${trajectoryFrom} à ${trajectoryTo} en ${monthsBetween(trajectoryPoints)} mois`, `From ${trajectoryFrom} to ${trajectoryTo} in ${monthsBetween(trajectoryPoints)} months`)
+                : objText(trajectory).label
+            }
+            intro={`${objText(trajectory).label}. ${t(
+              `${trajectoryPoints.length} points de suivi depuis le ${dayMonth(trajectoryPoints[0].date)}.`,
+              `${trajectoryPoints.length} progress reviews since ${dayMonth(trajectoryPoints[0].date)}.`,
+            )}`}
+          />
+          <div className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-8">
+            <div role="group" aria-label={t("Indicateur affiché", "Indicator shown")} className="no-print mb-5 flex flex-wrap gap-2">
+              {TRAJECTORY_IDS.map((id) => {
+                const objective = PILOTAGE_OBJECTIVES.find((o) => o.id === id)!
+                const active = id === trajectoryId
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setTrajectoryId(id)}
+                    className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 ${active ? "bg-[var(--color-primary)] text-white" : "bg-[var(--color-accent-soft)] text-[var(--color-accent)] hover:bg-[var(--color-accent)]/20"}`}
+                  >
+                    {trajectoryLabel(id, t) ?? objText(objective).label}
+                  </button>
+                )
+              })}
+            </div>
+            <TrajectoryChart key={trajectoryId} points={trajectoryPoints} target={target(trajectoryId)} label={objText(trajectory).label} unit={objText(trajectory).unit} height={330} />
+          </div>
+        </section>
+      )}
+
+      {/* Six chantiers */}
+      <section className="mt-16 print-break-before">
+        <SectionTitle title={t("Ce que la communauté a construit", "What the community has built")} intro={t("Six chantiers menés de front, du premier cours de vibe coding à l'usage chez nos clients.", "Six workstreams run in parallel, from the first vibe coding class to use at our clients.")} />
+        <div className="grid gap-5 lg:grid-cols-12 print:grid-cols-12">
+          <Tile
+            className="lg:col-span-7 print:col-span-7"
+            title={t("Utilisation en mission", "Use in engagements")}
+            value={value("missions_avec_agents")}
+            caption={t(`missions avec nos agents, pour une cible de ${target("missions_avec_agents")}`, `engagements with our agents, against a target of ${target("missions_avec_agents")}`)}
+          >
+            <MissionsRanking agents={used} />
+            <Facts
+              items={[
+                t(`${used.length} agents déjà utilisés en mission, ${metrics.ready} utilisables dès maintenant`, `${used.length} agents already used in engagements, ${metrics.ready} usable right now`),
+                t(`${metrics.propale} agents avec une proposition commerciale type`, `${metrics.propale} agents with a standard proposal`),
+              ]}
+            />
+          </Tile>
+
+          <Tile
+            dark
+            className="lg:col-span-5 print:col-span-5"
+            title={t("Formation", "Training")}
+            value={value("consultants_vibe_coding")}
+            caption={t("consultants formés au vibe coding", "consultants trained in vibe coding")}
+          >
+            <PeopleGrid value={value("consultants_vibe_coding")} target={target("consultants_vibe_coding")} columns={25} />
+            <Facts
+              dark
+              items={[
+                t(`${value("certifications_claude")} certifications Claude obtenues, pour une cible de ${target("certifications_claude")}`, `${value("certifications_claude")} Claude certifications obtained, against a target of ${target("certifications_claude")}`),
+                t(
+                  `${value("bt_academy_transformees")} BT Academies sur ${target("bt_academy_transformees")} transformées par l'IA, et une Cyber Academy qui l'intègre`,
+                  `${value("bt_academy_transformees")} of ${target("bt_academy_transformees")} BT Academies transformed by AI, and a Cyber Academy that includes it`,
+                ),
+              ]}
+            />
+          </Tile>
+
+          <Tile className="lg:col-span-5 print:col-span-5" title={t("Développement d'agents", "Agent development")} value={metrics.agents} caption={t("agents développés par la communauté", "agents developed by the community")}>
+            <ul className="flex flex-wrap gap-2">
+              {agents.map((a) => {
+                const Icon = THEME_ICONS[a.theme] ?? Bot
+                return (
+                  <li key={a.id} className="flex max-w-full items-center gap-1.5 rounded-full bg-[var(--color-accent-soft)] py-1.5 pr-3 pl-2 text-xs font-medium text-[var(--color-primary)]" title={themeLabel(a.theme, lang)}>
+                    <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]" aria-hidden />
+                    <span className="truncate">{a.name}</span>
+                  </li>
+                )
+              })}
+            </ul>
+            <Facts
+              items={[
+                t(`${value("licences_claude")} makers équipés de Claude Code`, `${value("licences_claude")} makers equipped with Claude Code`),
+                t(`${value("demo_ai_showcase")} agents dotés d'un mode démo`, `${value("demo_ai_showcase")} agents with a demo mode`),
+                `${count(INITIATIVES.length, ["nouvelle initiative", "nouvelles initiatives"], ["new initiative", "new initiatives"])} ${t("déjà en préparation", "already in preparation")}`,
+              ]}
+            />
+          </Tile>
+
+          <Tile
+            className="lg:col-span-7 print:col-span-7"
+            title="Industrialisation"
+            value={value("agents_industrialises")}
+            caption={t(`agents industrialisés, pour un objectif de ${target("agents_industrialises")}`, `industrialised agents, against an objective of ${target("agents_industrialises")}`)}
+          >
+            <div>
+              <ul className="flex flex-wrap gap-2" aria-label={t(`${industrialised.length} agents industrialisés sur ${agents.length}`, `${industrialised.length} industrialised agents out of ${agents.length}`)}>
+                {agents
+                  .slice()
+                  .sort((a, b) => Number(b.industrialised) - Number(a.industrialised))
+                  .map((a) => (
+                    <li
+                      key={a.id}
+                      title={a.name}
+                      className={`print-exact flex h-11 w-11 items-center justify-center rounded-xl ${a.industrialised ? "bg-[var(--color-success)] text-white" : "border-2 border-dashed border-[var(--color-border)] text-[var(--color-text-muted)]"}`}
+                    >
+                      {a.industrialised ? <Check className="h-5 w-5" strokeWidth={3} aria-label={a.name} /> : <Hammer className="h-4 w-4" aria-label={t(`${a.name}, en cours`, `${a.name}, in progress`)} />}
+                    </li>
+                  ))}
+              </ul>
+              <p className="mt-6 text-sm font-semibold text-[var(--color-text)]">{t("Cinq critères suivis pour chaque agent", "Five criteria tracked for every agent")}</p>
+              <ol className="mt-3 grid gap-2.5 sm:grid-cols-5 print:grid-cols-5">
+                {[
+                  t("Déployable chez le client", "Deployable at the client"),
+                  t("Publié sur Parallax", "Published on Parallax"),
+                  t("Visible sur AI Showcase", "Visible on AI Showcase"),
+                  t("Mode démo et guide", "Demo mode and guide"),
+                  t("Proposition type", "Standard proposal"),
+                ].map((step, i) => (
+                  <li key={step} className="print-exact rounded-2xl bg-[var(--color-accent-soft)] p-3 text-xs leading-snug font-medium text-[var(--color-primary)]">
+                    <span className="mb-1.5 block text-base font-semibold text-[var(--color-accent)]" aria-hidden>
+                      {i + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <Facts
+              items={[
+                t(`${value("publication_ai_showcase")} agents publiés sur AI Showcase`, `${value("publication_ai_showcase")} agents published on AI Showcase`),
+                t(`Chaîne CI/CD disponible à ${value("disponibilite_cicd")} %, avec déploiement via Parallax`, `CI/CD pipeline ${value("disponibilite_cicd")}% available, with deployment via Parallax`),
+              ]}
+            />
+          </Tile>
+
+          <Tile className="lg:col-span-6 print:col-span-6" title="Documentation" value={COMMUNITY_DOCS.length} caption={t("guides pour accompagner chaque maker", "guides to support every maker")}>
+            <div className="space-y-4">
+              <Meter icon={BookOpen} label={t("Chaîne CI/CD documentée", "CI/CD pipeline documented")} value={value("description_cicd")} />
+              <Meter icon={Bot} label={t("Documentation des agents, en moyenne", "Agent documentation, on average")} value={maturity("documentation")} />
+              <Meter icon={GraduationCap} label={t("Supports de formation des agents, en moyenne", "Agent training material, on average")} value={maturity("formation")} />
+              <Meter icon={Landmark} label={t("Guidelines de secure vibe coding", "Secure vibe coding guidelines")} value={value("guidelines_cicd")} />
+            </div>
+          </Tile>
+
+          <Tile className="lg:col-span-6 print:col-span-6" title={t("Gouvernance", "Governance")} value={actions.length} caption={t("actions pilotées, chacune avec un porteur", "actions steered, each with an owner")}>
+            <div>
+              <div className="flex h-5 gap-[2px] overflow-hidden rounded-lg" role="img" aria-label={t(`${doneActions} actions terminées sur ${actions.length}`, `${doneActions} actions done out of ${actions.length}`)}>
+                <span className="print-exact anim-bar h-full bg-[var(--color-success)]" style={{ width: `${(doneActions / Math.max(1, actions.length)) * 100}%` }} />
+                <span className="print-exact h-full flex-1 bg-[var(--color-accent-soft)]" />
+              </div>
+              <p className="mt-2 flex justify-between text-sm">
+                <span className="font-semibold text-[var(--color-success)]">{t(`${doneActions} terminées`, `${doneActions} done`)}</span>
+                <span className="text-[var(--color-text-muted)]">{t(`${actions.length - doneActions} ouvertes`, `${actions.length - doneActions} open`)}</span>
+              </p>
+            </div>
+            <Facts
+              items={[
+                t(`${PILOTAGE_OBJECTIVES.length} indicateurs suivis dans un pilotage partagé`, `${PILOTAGE_OBJECTIVES.length} indicators tracked through shared steering`),
+                snapshots[0]
+                  ? t(`${snapshots.length} points de suivi depuis le ${dayMonth(snapshots[0].date)}`, `${snapshots.length} progress reviews since ${dayMonth(snapshots[0].date)}`)
+                  : t(`${snapshots.length} points de suivi`, `${snapshots.length} progress reviews`),
+                t("Un dashboard et une synthèse prête pour chaque comité", "A dashboard and a summary ready for every committee"),
+              ]}
+            />
+          </Tile>
+        </div>
       </section>
 
       {/* Temps forts */}
-      <section className="mt-14">
-        <SectionTitle
-          eyebrow={t("L'année en un coup d'œil", "The year at a glance")}
-          title={t("Les temps forts de 2026", "2026 highlights")}
-          intro={t(
-            "De la création des premiers agents aux objectifs atteints, cinq étapes qui ont structuré la communauté.",
-            "From the first agents to objectives achieved, five milestones that shaped the community.",
-          )}
-        />
-        <ol className="relative grid gap-4 md:grid-cols-5 print:grid-cols-3">
-          <span className="absolute top-5 right-[10%] left-[10%] hidden h-0.5 bg-gradient-to-r from-[var(--color-accent)]/20 via-[var(--color-accent)] to-[var(--color-energy)] md:block print:hidden" aria-hidden />
-          {MILESTONES_2026.map((m, i) => (
-            <li key={m.period} className="anim-rise print-break-avoid relative" style={{ ["--i" as string]: i }}>
-              <span
-                className={`relative z-10 mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold ${
-                  i === MILESTONES_2026.length - 1 ? "pitch-glow bg-[var(--color-energy)] text-[var(--color-primary)]" : "bg-[var(--color-accent)] text-white"
-                }`}
-              >
-                {i === MILESTONES_2026.length - 1 ? <Trophy className="h-5 w-5" aria-hidden /> : i + 1}
-              </span>
-              <div className="mt-3 h-[calc(100%-3.25rem)] rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)]">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">{m.period}</p>
-                <h3 className="mt-1 text-base font-semibold text-[var(--color-text)]">{m.title}</h3>
-                <ul className="mt-3 space-y-2">
-                  {m.items.map((item) => (
-                    <li key={item} className="flex gap-2 text-xs leading-relaxed text-[var(--color-text-muted)]">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-energy)]" aria-hidden />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          ))}
+      <section className="mt-16">
+        <SectionTitle title={t("Sept mois, cinq temps forts", "Seven months, five highlights")} />
+        <ol className="relative">
+          {milestones.map((m, i) => {
+            const Icon = MILESTONE_ICONS[i] ?? Trophy
+            const final = i === milestones.length - 1
+            return (
+              <li key={m.period} className="print-break-avoid relative grid grid-cols-[48px_minmax(0,1fr)] gap-x-5 pb-9 last:pb-0 md:grid-cols-[168px_48px_minmax(0,1fr)] print:grid-cols-[168px_48px_minmax(0,1fr)]">
+                {!final && <span className="print-exact absolute top-12 bottom-0 left-[23px] w-0.5 bg-[var(--color-accent)]/30 md:left-[211px] print:left-[211px]" aria-hidden />}
+                <p className="hidden pt-2.5 text-right text-lg font-semibold text-[var(--color-accent)] md:block print:block">{m.period}</p>
+                <span className={`print-exact relative flex h-12 w-12 items-center justify-center rounded-full ring-4 ring-[var(--color-bg)] ${final ? "bg-[var(--color-energy)] text-[var(--color-primary)]" : "bg-[var(--color-accent)] text-white"}`}>
+                  <Icon className="h-5 w-5" strokeWidth={2} aria-hidden />
+                </span>
+                <div className="min-w-0 pt-1.5">
+                  <p className="text-sm font-semibold text-[var(--color-accent)] md:hidden print:hidden">{m.period}</p>
+                  <h3 className="text-2xl font-semibold text-[var(--color-text)]">{m.title}</h3>
+                  <ul className="mt-3 grid gap-x-8 gap-y-2 lg:grid-cols-2 print:grid-cols-2">
+                    {m.items.map((item) => (
+                      <li key={item} className="flex gap-2.5 text-sm leading-relaxed text-[var(--color-text-muted)]">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]" aria-hidden />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            )
+          })}
         </ol>
       </section>
 
-      {/* Six chantiers */}
-      <section className="mt-14 print-break-before">
-        <SectionTitle eyebrow={t("Ce que la communauté a construit", "What the community has built")} title={t("Six chantiers, six réussites", "Six workstreams, six successes")} />
-        <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {chantiers.map(({ icon: Icon, title, value: v, suffix, caption, facts }) => (
-            <article
-              key={title}
-              className="print-break-avoid group relative overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-raised)]"
-            >
-              <Icon className="pointer-events-none absolute -right-6 -bottom-6 h-32 w-32 text-[var(--color-accent)]/[0.05]" strokeWidth={1} aria-hidden />
-              <div className="flex items-center gap-3">
-                <span className="print-exact flex h-11 w-11 items-center justify-center rounded-xl text-white" style={{ background: "var(--gradient-brand)" }}>
-                  <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-                </span>
-                <h3 className="text-sm font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">{title}</h3>
-              </div>
-              <p className="mt-5 text-5xl leading-none font-semibold text-[var(--color-primary)] tabular-nums">
-                <CountUp value={v} />
-                {suffix}
+      {/* Ligne d'arrivée */}
+      <section className="print-break-avoid mt-16">
+        <SectionTitle
+          title={t(`${reachedCount} objectifs sur ${objectives.length} ont franchi la ligne`, `${reachedCount} objectives out of ${objectives.length} crossed the line`)}
+          intro={t("Le trait vertical marque la cible de l'année ; une barre qui le dépasse a fait mieux que prévu.", "The vertical mark is the year's target; a bar that passes it did better than planned.")}
+        />
+        <div className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
+          <FinishLine items={race} />
+        </div>
+      </section>
+
+      {/* Cap 2027 */}
+      <section className="mt-16">
+        <SectionTitle title={t("Cap sur 2027", "Heading into 2027")} intro={t("Les premiers rendez-vous sont déjà pris.", "The first dates are already set.")} />
+        <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 print:grid-cols-4">
+          {agenda.map((a) => (
+            <li key={a.when} className="print-break-avoid rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]">
+              <p className="flex items-center gap-2 text-lg font-semibold text-[var(--color-accent)]">
+                <CalendarDays className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden />
+                {a.when}
               </p>
-              <p className="mt-2 text-sm font-medium text-[var(--color-text)]">{caption}</p>
-              <ul className="relative mt-4 space-y-2 border-t border-[var(--color-border)] pt-4">
-                {facts.map((fact, i) => (
-                  <li key={i} className="flex gap-2 text-sm text-[var(--color-text-muted)]">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-success)]" aria-hidden />
-                    {fact}
+              <ul className="mt-4 space-y-2.5">
+                {a.items.map((item) => (
+                  <li key={item} className="text-sm leading-snug text-[var(--color-text)]">
+                    {item}
                   </li>
                 ))}
               </ul>
-            </article>
+            </li>
           ))}
-        </div>
-      </section>
-
-      {/* Progression */}
-      <section className="mt-14 print-break-avoid">
-        <SectionTitle
-          eyebrow={t("La trajectoire", "The trajectory")}
-          title={t("Une progression continue", "Steady progress")}
-          intro={
-            firstDate
-              ? t(
-                  `Évolution des principaux indicateurs depuis le premier point de suivi, le ${dayMonth(firstDate)}.`,
-                  `Change in the main indicators since the first progress review, on ${dayMonth(firstDate)}.`,
-                )
-              : undefined
-          }
-        />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {progression.map(({ objective, points, from, to, since }) => (
-            <div key={objective.id} className="flex min-w-0 items-center gap-4 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-[var(--color-text-muted)]" title={objText(objective).label}>
-                  {objText(objective).label}
-                </p>
-                <p className="mt-1 flex items-baseline gap-2">
-                  <span className="text-sm text-[var(--color-text-muted)] tabular-nums">{from}</span>
-                  <ArrowRight className="h-3.5 w-3.5 self-center text-[var(--color-accent)]" aria-hidden />
-                  <span className="text-3xl font-semibold text-[var(--color-primary)] tabular-nums">{to}</span>
-                  {to > from && <span className="rounded-full bg-[var(--color-success)]/12 px-2 py-0.5 text-xs font-semibold text-[var(--color-success)]">+{to - from}</span>}
-                </p>
-                {since && since !== firstDate && (
-                  <p className="mt-0.5 text-[11px] text-[var(--color-text-muted)]">{t("suivi depuis le", "tracked since")} {dayMonth(since)}</p>
-                )}
-              </div>
-              <Sparkline points={points} width={110} height={44} label={objText(objective).label} />
-            </div>
+        </ol>
+        <ul className="mt-6 grid gap-x-8 gap-y-3 lg:grid-cols-3 print:grid-cols-3">
+          {perspectives.map((p) => (
+            <li key={p} className="flex gap-3 text-sm leading-relaxed font-medium text-[var(--color-primary)]">
+              <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent)]" aria-hidden />
+              {p}
+            </li>
           ))}
-        </div>
-      </section>
-
-      <div className="mt-14 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        {/* Palmarès */}
-        <section className="print-break-avoid flex flex-col rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">
-            <Medal className="h-4 w-4" aria-hidden />
-            {t("Le palmarès", "Leaderboard")}
-          </p>
-          <h2 className="mt-1 text-xl font-semibold text-[var(--color-text)]">{t("Nos agents les plus utilisés en mission", "Our agents most used in engagements")}</h2>
-          <ol className="mt-5 space-y-3">
-            {ranking.slice(0, 8).map((r, i) => (
-              <li key={r.name} className="grid grid-cols-[1.75rem_minmax(0,9rem)_1fr_2.5rem] items-center gap-3 text-sm">
-                <span
-                  className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${
-                    i === 0 ? "bg-[var(--color-energy)] text-[var(--color-primary)]" : i < 3 ? "bg-[var(--color-accent)] text-white" : "bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
-                  }`}
-                >
-                  {i + 1}
-                </span>
-                <span className="truncate font-medium text-[var(--color-text)]" title={r.name}>
-                  {r.name}
-                </span>
-                <span className="h-3 overflow-hidden rounded-full bg-[var(--color-bg)]">
-                  <span
-                    className="print-exact anim-bar block h-full origin-left rounded-full"
-                    style={{ width: `${(r.missions / topMissions) * 100}%`, background: "var(--gradient-brand)", animationDelay: `${i * 80}ms` }}
-                  />
-                </span>
-                <span className="text-right font-semibold text-[var(--color-primary)] tabular-nums">{r.missions}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="print-exact mt-auto grid grid-cols-2 gap-3 pt-6">
-            <div className="rounded-2xl p-4 text-white" style={{ background: "var(--gradient-brand)" }}>
-              <p className="text-3xl font-semibold tabular-nums">
-                <CountUp value={metrics.missions} />
-              </p>
-              <p className="mt-1 text-xs text-white/75">{t("missions réalisées avec nos agents", "engagements delivered with our agents")}</p>
-            </div>
-            <div className="rounded-2xl bg-[var(--color-accent-soft)] p-4">
-              <p className="text-3xl font-semibold text-[var(--color-primary)] tabular-nums">
-                <CountUp value={ranking.length} />
-              </p>
-              <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t("agents déjà utilisés en mission", "agents already used in engagements")}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Objectifs de l'année */}
-        <section className="print-break-avoid rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">
-            <Trophy className="h-4 w-4" aria-hidden />
-            {t("Les objectifs de l'année", "This year's objectives")}
-          </p>
-          <h2 className="mt-1 text-xl font-semibold text-[var(--color-text)]">
-            {t(`${reachedCount} succès débloqués sur ${objectives.length}`, `${reachedCount} achievements unlocked out of ${objectives.length}`)}
-          </h2>
-          <ul className="mt-5 grid gap-2 sm:grid-cols-2">
-            {objectives.map(({ objective, current, goal, reached, percent }) => (
-              <li
-                key={objective.id}
-                className={`flex items-start gap-2.5 rounded-xl px-3 py-2.5 ${reached ? "bg-[var(--color-success)]/[0.08]" : "bg-[var(--color-bg)]"}`}
-              >
-                {reached ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-success)]" aria-hidden />
-                ) : (
-                  <span className="mt-0.5 flex h-4 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-warning)]/15 text-[9px] font-bold text-[var(--color-warning)]">
-                    {Math.min(99, percent)}%
-                  </span>
-                )}
-                <span className="min-w-0">
-                  <span className="block text-xs leading-snug font-medium text-[var(--color-text)]">{objText(objective).label}</span>
-                  <span className="text-[11px] text-[var(--color-text-muted)]">
-                    {categoryLabel(objective.category, lang)} · {current} / {goal} {objText(objective).unit}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-
-      {/* Cap 2027 */}
-      <section className="mt-14 print-break-avoid">
-        <SectionTitle
-          eyebrow={t("La suite", "What's next")}
-          title={t("Cap sur 2027", "Heading into 2027")}
-          intro={t(
-            "Les objectifs encore ouverts et les chantiers déjà annoncés pour l'an prochain.",
-            "The objectives still open and the workstreams already announced for next year.",
-          )}
-        />
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">{t("Objectifs à finaliser", "Objectives to complete")}</p>
-            <ul className="mt-4 space-y-4">
-              {openObjectives.map(({ objective, current, goal, percent }) => (
-                <li key={objective.id}>
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="font-medium text-[var(--color-text)]">{objText(objective).label}</span>
-                    <span className="shrink-0 text-xs text-[var(--color-text-muted)] tabular-nums">
-                      {current} / {goal} {objText(objective).unit}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--color-bg)]">
-                    <div className="print-exact anim-bar h-full origin-left rounded-full bg-[var(--color-warning)]" style={{ width: `${Math.max(4, Math.min(100, percent))}%` }} />
-                  </div>
-                </li>
-              ))}
-              {openObjectives.length === 0 && <li className="text-sm text-[var(--color-text-muted)]">{t("Tous les objectifs de l'année sont atteints.", "All of this year's objectives have been achieved.")}</li>}
-            </ul>
-          </div>
-          <div className="print-exact rounded-[var(--radius-card)] p-6 text-white shadow-[var(--shadow-card)]" style={{ background: "var(--color-primary)" }}>
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-energy)]">
-              <Compass className="h-4 w-4" aria-hidden />
-              {t("Chantiers 2027", "2027 workstreams")}
-            </p>
-            <ul className="mt-4 space-y-3">
-              {PERSPECTIVES_2027.map((p) => (
-                <li key={p} className="flex gap-3 text-sm text-white/90">
-                  <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-energy)]" aria-hidden />
-                  {p}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        </ul>
       </section>
 
       {/* Remerciements */}
-      <section
-        className="print-exact print-break-avoid relative mt-14 overflow-hidden rounded-[28px] p-8 text-center text-white sm:p-12"
-        style={{ background: "var(--gradient-brand)" }}
-      >
-        <LineConcept className="absolute inset-0 h-full w-full opacity-25" />
-        <Heart className="relative mx-auto h-10 w-10 text-[var(--color-energy)]" strokeWidth={1.75} aria-hidden />
-        <p className="relative mx-auto mt-4 max-w-3xl text-2xl leading-snug font-semibold sm:text-3xl">
-          {lang === "en" ? (
-            <>
-              Thank you to the <CountUp value={contributors} /> owners and agent team members, the trainers, the BT champions and all
-              the makers who made 2026 a success.
-            </>
-          ) : (
-            <>
-              Merci aux <CountUp value={contributors} /> porteurs et membres des équipes d'agents, aux formateurs, aux relais des BT et à
-              tous les makers qui ont fait de 2026 une réussite.
-            </>
+      <section className="print-exact print-break-avoid relative mt-16 overflow-hidden rounded-[32px] px-8 py-14 text-white sm:px-14" style={{ background: "var(--gradient-brand)" }}>
+        <LineConcept className="absolute inset-0 h-full w-full opacity-30" />
+        <p className="relative max-w-3xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
+          {t("Merci aux ", "Thank you to the ")}
+          <span className="text-[var(--color-energy)]">
+            {makers} makers
+          </span>
+          {t(
+            ", aux formateurs et aux relais des BT qui ont fait de 2026 une réussite.",
+            ", the trainers and the BT champions who made 2026 a success.",
           )}
         </p>
-        <p className="relative mt-3 text-sm text-white/75">AI4CYB Makers · Wavestone {t("Cybersécurité", "Cybersecurity")}</p>
+        <p className="relative mt-4 text-sm text-white/75">AI4CYB Makers · Wavestone {t("Cybersécurité", "Cybersecurity")}</p>
       </section>
+
+      {storyOpen && (
+        <BilanStory
+          agents={agents}
+          makers={makers}
+          trained={{ value: value("consultants_vibe_coding"), target: target("consultants_vibe_coding"), certifications: value("certifications_claude") }}
+          missions={{ value: value("missions_avec_agents"), target: target("missions_avec_agents") }}
+          missionPoints={missionPoints}
+          objectives={race}
+          agenda={agenda}
+          onClose={() => setStoryOpen(false)}
+        />
+      )}
+    </div>
+  )
+}
+
+/** Nom court d'un indicateur, pour les boutons de la courbe. */
+function trajectoryLabel(id: string, t: (fr: string, en: string) => string): string | undefined {
+  switch (id) {
+    case "missions_avec_agents":
+      return t("Missions", "Engagements")
+    case "certifications_claude":
+      return t("Certifications Claude", "Claude certifications")
+    case "agents_industrialises":
+      return t("Agents industrialisés", "Industrialised agents")
+    case "agents_disponibles":
+      return t("Agents disponibles", "Available agents")
+    case "publication_ai_showcase":
+      return "AI Showcase"
+    case "licences_claude":
+      return t("Licences Claude Code", "Claude Code licences")
+    default:
+      return undefined
+  }
+}
+
+function monthsBetween(points: { date: string }[]): number {
+  return Math.max(1, Math.round((Date.parse(points[points.length - 1].date) - Date.parse(points[0].date)) / (30.4 * 86_400_000)))
+}
+
+function Meter({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: number }) {
+  return (
+    <div className="flex items-center gap-3">
+      <Icon className="h-4 w-4 shrink-0 text-[var(--color-accent)]" strokeWidth={1.75} aria-hidden />
+      <div className="min-w-0 flex-1">
+        <div className="flex justify-between gap-3 text-sm">
+          <span className="text-[var(--color-text)]">{label}</span>
+          <span className="font-semibold text-[var(--color-primary)] tabular-nums">{value}%</span>
+        </div>
+        <div className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--color-accent-soft)]">
+          <div className="print-exact anim-bar h-full rounded-full bg-[var(--color-accent)]" style={{ width: `${Math.min(100, value)}%` }} />
+        </div>
+      </div>
     </div>
   )
 }
