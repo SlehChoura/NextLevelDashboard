@@ -23,7 +23,7 @@ import { useHistoryStore } from "../store/historyStore"
 import { dashboardMetrics } from "../lib/dashboardMetrics"
 import { averageOfNumeric, findCriterionByKeyword } from "../lib/criteria"
 import { computeStatus, PILOTAGE_OBJECTIVES, progressPercent } from "../lib/pilotage"
-import { AGENT_PROFILES, findAgentProfile } from "../lib/agentProfiles"
+import { AGENT_PROFILES, agentDisplayName, findAgentProfile } from "../lib/agentProfiles"
 import { COMMUNITY_DOCS } from "../lib/pitch"
 import { INITIATIVES } from "../lib/initiatives"
 import { bilanContent } from "../lib/bilan.en"
@@ -105,7 +105,7 @@ export function BilanPage() {
     .map((row) => {
       const profile = findAgentProfile(String(row.label ?? ""))
       const n = missionsCriterion ? Number(row[missionsCriterion.key]) : 0
-      return { name: profile?.showcaseName ?? String(row.label ?? ""), missions: Number.isFinite(n) ? n : 0 }
+      return { name: agentDisplayName(profile, String(row.label ?? "")), missions: Number.isFinite(n) ? n : 0 }
     })
     .filter((r) => r.missions > 0)
     .sort((a, b) => b.missions - a.missions)

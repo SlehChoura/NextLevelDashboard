@@ -3,7 +3,7 @@ import { ExternalLink, PlayCircle, Sparkles } from "lucide-react"
 import { AgentArt } from "./AgentArt"
 import { THEME_ICONS } from "./themeIcons"
 import { useReportStore } from "../../store/reportStore"
-import { AGENT_PROFILES, AI_SHOWCASE_CYBER_URL, findAgentProfile, type AgentProfile } from "../../lib/agentProfiles"
+import { AGENT_PROFILES, AI_SHOWCASE_CYBER_URL, agentDisplayName, findAgentProfile, type AgentProfile } from "../../lib/agentProfiles"
 import { AGENT_THEMES } from "../../lib/pitch"
 import { themeLabel } from "../../lib/pitch.en"
 import { localizeProfile } from "../../lib/agentProfiles.en"
@@ -53,7 +53,7 @@ export function AgentsShowcase() {
       const missions = row && missionsCriterion ? Number(row[missionsCriterion.key]) : 0
       return {
         profile,
-        name: profile.showcaseName ?? String(row?.label ?? profile.code),
+        name: agentDisplayName(profile, String(row?.label ?? profile.code)),
         theme: AGENT_THEMES[profile.code] ?? "Autres",
         row,
         ready: isClientReadyStatus(status),
@@ -131,6 +131,9 @@ export function AgentsShowcase() {
                 </span>
                 <div className="absolute right-5 bottom-4 left-5">
                   <h3 className="text-xl leading-tight font-semibold">{agent.name}</h3>
+                  {profile.formerName && (
+                    <p className="text-[11px] text-white/70">{t(`anciennement ${profile.formerName}`, `formerly ${profile.formerName}`)}</p>
+                  )}
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {profile.tags.map((tag) => (
                       <span key={tag} className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] text-white/90">

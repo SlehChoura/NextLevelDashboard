@@ -72,6 +72,9 @@ export function AgentDetailDialog({
             <h2 id="agent-detail-title" className="mt-1 text-xl font-semibold leading-snug">
               {name}
             </h2>
+            {profile?.formerName && (
+              <p className="text-xs text-white/75">{t(`anciennement ${profile.formerName}`, `formerly ${profile.formerName}`)}</p>
+            )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {statusCriterion && status && (
                 <span className="rounded-full bg-white px-0.5 py-0.5">

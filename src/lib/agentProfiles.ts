@@ -20,6 +20,10 @@ export interface AgentProfile {
   team: string[]
   description: string
   tags: string[]
+  /** Nom actuel de l'agent quand il a été renommé (ex: « Crosswinds »). */
+  name?: string
+  /** Ancien nom, affiché sur la fiche d'un agent renommé (« anciennement … »). */
+  formerName?: string
   /** Nom de la démo sur AI Showcase Cyber, si l'agent y est publié. */
   showcaseName?: string
   /** Démonstrateur accessible en ligne. */
@@ -35,11 +39,13 @@ export const AI_SHOWCASE_CYBER_URL = "https://ai-showcase.wavestone-app.com/ai-d
 
 export const AGENT_PROFILES: AgentProfile[] = [
   {
-    keys: ["smart identity"],
+    keys: ["iam cleansing", "smart identity"],
     code: "UC7",
+    name: "IAM Cleansing Factory",
+    formerName: "Smart Identity Analyzer",
     source: "Interne",
-    owner: "Nicolas LERMUSIAUX",
-    team: ["Nicolas LERMUSIAUX (PMO)", "Martin CREUZE (IA)", "Youness BAKILI (DI)", "Louise CAIGNEART (Alumni IA)", "Anatole CATHERIN"],
+    owner: "Anatole CATHERIN",
+    team: ["Nicolas LERMUSIAUX (PMO)", "Martin CREUZE (IA)", "Youness BAKILI (DI)", "Louise CAIGNEART (Alumni IA)"],
     description:
       "Débloque les projets IGA freinés par la mauvaise qualité des données d'identité et par des règles de transformation non documentées. À partir d'un extrait brut (Active Directory, Workday, Entra ID, SIRH), l'agent déduit la structure et les règles de dérivation réellement appliquées, signale les incohérences et produit un rapport détaillé de qualité des données. Des semaines d'investigation manuelle deviennent quelques minutes d'analyse, entièrement on-premise : aucune donnée d'identité ne quitte l'environnement du client.",
     tags: ["Identité", "Qualité des données"],
@@ -78,14 +84,17 @@ export const AGENT_PROFILES: AgentProfile[] = [
       "Début de production du business case",
     ],
     next: [
-      "Mettre en place un service de récupération des clés API pour les utilisateurs",
+      "Livrer la V3 : multi-utilisateurs et synchronisation à distance pour les observateurs",
+      "Atelier de présentation à la BT Academy prévu en janvier 2027",
       "Étudier l'intégration à la formation gestion de crise en cours",
     ],
     bt: "CTC/CDR (BT Academy)",
   },
   {
-    keys: ["ebios"],
+    keys: ["risk analysis booster", "ebios"],
     code: "UC9",
+    name: "Risk Analysis Booster",
+    formerName: "Booster EBIOS RM",
     source: "Interne",
     owner: "Jean-François DI TOMMASO YEKPE",
     team: ["Swen LAURENT (IA)", "Matteo CRUZ (IA)", "Daniel CRUZ (IA)", "Maxime MIKIKIAN (ALMA)"],
@@ -106,11 +115,13 @@ export const AGENT_PROFILES: AgentProfile[] = [
       "Ajouter un mode démo",
     ],
     bt: "CTC/CDR",
-    priority: "Mode démo",
+    priority: "Mode démo et ajout de l'agent sur Parallax",
   },
   {
-    keys: ["web recon"],
+    keys: ["crosswinds", "web recon"],
     code: "UC6",
+    name: "Crosswinds",
+    formerName: "Web Recon",
     source: "Interne / vote public",
     owner: "Corentin GOETGHEBEUR",
     team: ["Thomas ROUSSEAU"],
@@ -121,14 +132,16 @@ export const AGENT_PROFILES: AgentProfile[] = [
     done: ["Outil déployé et utilisé en mission (20 missions)"],
     next: [
       "Corriger les problèmes mineurs pour garder l'outil utilisable",
-      "Remplacement prévu par Crosswind dès que la plateforme sera disponible",
+      "Basculer sur la plateforme Crosswind dès sa mise à disposition",
     ],
     bt: "AIR",
     priority: "En attente de Crosswind",
   },
   {
-    keys: ["cyberbench"],
+    keys: ["benchmark builder", "cyberbench"],
     code: "UC1",
+    name: "Benchmark Builder",
+    formerName: "The CyberBench Intelligence Orchestrator",
     source: "DAIS",
     owner: "Julien MOREAU",
     team: ["Gérôme BILLOIS", "Ryan KAOUKEB", "Nesrine MATHLOUTHI", "Yann PATE", "Walfroy SAINT GUILHEM", "Julian MAZERAT"],
@@ -149,7 +162,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
       "Portabilité en environnement client",
     ],
     bt: "CISO Transfo",
-    priority: "Portabilité en environnement client",
+    priority: "Ajout de l'agent sur Parallax",
   },
   {
     keys: ["threat landscape", "cti exposure"],
@@ -192,8 +205,10 @@ export const AGENT_PROFILES: AgentProfile[] = [
     priority: "Reprise du développement",
   },
   {
-    keys: ["cyber-by-design", "cyber by design", "security advisor"],
+    keys: ["security design reviewer", "cyber-by-design", "cyber by design", "security advisor"],
     code: "UC4",
+    name: "Security Design Reviewer",
+    formerName: "Cyber-by-Design Project Assistant",
     source: "DAIS",
     owner: "Emeline LEGRAND",
     team: ["Grégoire SENAME"],
@@ -208,13 +223,17 @@ export const AGENT_PROFILES: AgentProfile[] = [
       "Slide de référence",
       "Pitch de l'outil",
       "Présentations régulières à la BT PIC et à la BT Academy",
+      "4 missions en cours avec l'application",
     ],
     next: [
+      "Finaliser 2 propales pour déployer l'application chez le client",
+      "Pitchs clients prévus en janvier",
       "Ajouter une vue tableau de bord / KPI",
       "Faire tester l'application (pentest)",
       "Évaluer le besoin de signature de l'application et son maintien en condition opérationnelle",
     ],
     bt: "CDR / PIC (BT Academy)",
+    priority: "Pitchs clients de janvier",
   },
   {
     keys: ["deliverable purifier"],
@@ -237,15 +256,19 @@ export const AGENT_PROFILES: AgentProfile[] = [
       "Développement des fonctionnalités principales (nouvelles fonctionnalités en cours)",
       "Vidéos de démonstration",
       "Slide de référence et présentation de l'outil",
-      "Publication sur AI Showcase",
     ],
-    next: ["Réimplanter l'outil dans l'environnement CYB (il dépend aujourd'hui de la CTO)"],
+    next: [
+      "Redévelopper l'outil dans l'environnement CYB en mode BYOM (« Bring Your Own Model ») : il ne dépendra plus de la CTO",
+      "Équipe mobilisée sur le redéveloppement en janvier",
+    ],
     bt: "Toutes",
-    priority: "Récupérer le code auprès de la CTO",
+    priority: "Redéveloppement en mode BYOM",
   },
   {
-    keys: ["kovex"],
+    keys: ["role miner", "kovex"],
     code: "UC10",
+    name: "Role Miner",
+    formerName: "Kovex",
     source: "Interne",
     owner: "Nicolas CUDON",
     team: ["Nicolas CUDON"],
@@ -339,6 +362,11 @@ export const AGENT_PROFILES: AgentProfile[] = [
 ]
 
 /** Fiche de l'agent dont le nom (tel qu'écrit dans le fichier de suivi) correspond. */
+/** Nom affiché d'un agent : son nom actuel s'il a été renommé, sinon son nom AI Showcase, sinon le libellé du fichier. */
+export function agentDisplayName(profile: AgentProfile | undefined, label: string): string {
+  return profile?.name ?? profile?.showcaseName ?? label
+}
+
 export function findAgentProfile(name: string): AgentProfile | undefined {
   const label = normalizeText(name) + " "
   return AGENT_PROFILES.find((p) => p.keys.some((key) => label.includes(key)))

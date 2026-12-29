@@ -7,7 +7,7 @@ import { clearBrowserData } from "./browserData"
 
 describe("chiffres du dashboard", () => {
   it("compte agents, missions, agents utilisables en mission et propales types", () => {
-    expect(dashboardMetrics(SEED_REPORT)).toEqual({ agents: 14, missions: 52, ready: 10, propale: 3 })
+    expect(dashboardMetrics(SEED_REPORT)).toEqual({ agents: 14, missions: 56, ready: 10, propale: 3 })
   })
 })
 
@@ -16,7 +16,7 @@ describe("agents industrialisés (colonne K de l'onglet agents)", () => {
     const agents = industrialisedAgents(SEED_REPORT)
     expect(agents).toHaveLength(10)
     expect(agents).not.toContain("AI-Powered NIS2 Intelligence & Compliance Assistant")
-    expect(agents[0]).toBe("Smart Identity Analyzer")
+    expect(agents[0]).toBe("IAM Cleansing Factory")
     expect(agents).toContain("RegWatch")
     expect(agents).not.toContain("The CTI Threat Landscape Scout – Autonomous Threat Landscape Generation")
     expect(agents).not.toContain("The CTI Exposure Scout – Autonomous Attack Surface Intelligence")
@@ -99,9 +99,21 @@ describe("historique des mises à jour", () => {
     expect(nov19.dashboard.map((c) => [c.label, c.from, c.to])).toEqual([["Agents utilisables en mission", 7, 8]])
   })
 
-  it("compare le fichier du 19/11 à celui du 06/12 : nombreux objectifs en progrès, cibles inchangées", () => {
-    expect([latest.from, latest.to]).toEqual(["2026-11-19", "2026-12-06"])
+  it("compare le fichier du 06/12 à celui du 29/12 : certifications et missions en hausse, agents disponibles revus", () => {
+    expect([latest.from, latest.to]).toEqual(["2026-12-06", "2026-12-29"])
     expect(byId(latest.progress)).toEqual({
+      certifications_claude: [12, 32],
+      agents_disponibles: [14, 12],
+      missions_avec_agents: [52, 56],
+    })
+    expect(latest.targetRevisions).toEqual([])
+    expect(latest.dashboard.map((c) => [c.label, c.from, c.to])).toEqual([["Missions réalisées (somme par agent)", 52, 56]])
+  })
+
+  it("compare le fichier du 19/11 à celui du 06/12 : nombreux objectifs en progrès, cibles inchangées", () => {
+    const dec06 = compareSnapshots(SEED_HISTORY[6], SEED_HISTORY[7])
+    expect([dec06.from, dec06.to]).toEqual(["2026-11-19", "2026-12-06"])
+    expect(byId(dec06.progress)).toEqual({
       bt_academy_transformees: [1, 3],
       certifications_claude: [6, 12],
       agents_disponibles: [12, 14],
@@ -111,8 +123,8 @@ describe("historique des mises à jour", () => {
       publication_ai_showcase: [9, 10],
       demo_ai_showcase: [3, 6],
     })
-    expect(latest.targetRevisions).toEqual([])
-    expect(latest.dashboard.map((c) => [c.label, c.from, c.to])).toEqual([
+    expect(dec06.targetRevisions).toEqual([])
+    expect(dec06.dashboard.map((c) => [c.label, c.from, c.to])).toEqual([
       ["Agents IA4CYB suivis", 12, 14],
       ["Missions réalisées (somme par agent)", 46, 52],
       ["Agents utilisables en mission", 8, 10],

@@ -43,7 +43,8 @@ export const AGENT_PROFILES_EN: Record<string, ProfileText> = {
       "Business case production started",
     ],
     next: [
-      "Set up a service for users to retrieve their API keys",
+      "Deliver V3: multi-user support and remote synchronisation for observers",
+      "Presentation workshop for the BT Academy planned for January 2027",
       "Study integration into the ongoing crisis management training",
     ],
     bt: "CTC/CDR (BT Academy)",
@@ -66,7 +67,7 @@ export const AGENT_PROFILES_EN: Record<string, ProfileText> = {
       "Add a demo mode",
     ],
     bt: "CTC/CDR",
-    priority: "Demo mode",
+    priority: "Demo mode and adding the agent to Parallax",
   },
   UC6: {
     source: "Internal / public vote",
@@ -76,7 +77,7 @@ export const AGENT_PROFILES_EN: Record<string, ProfileText> = {
     done: ["Tool deployed and used on engagements (20 engagements)"],
     next: [
       "Fix minor issues to keep the tool usable",
-      "To be replaced by Crosswind as soon as the platform is available",
+      "Move to the Crosswind platform as soon as it is available",
     ],
     bt: "AIR",
     priority: "Waiting for Crosswind",
@@ -99,7 +100,7 @@ export const AGENT_PROFILES_EN: Record<string, ProfileText> = {
       "Portability to client environments",
     ],
     bt: "CISO Transfo",
-    priority: "Portability to client environments",
+    priority: "Adding the agent to Parallax",
   },
   UC2: {
     source: "DAIS",
@@ -143,13 +144,17 @@ export const AGENT_PROFILES_EN: Record<string, ProfileText> = {
       "Reference slide",
       "Tool pitch",
       "Regular presentations to the PIC BT and the BT Academy",
+      "4 engagements under way with the application",
     ],
     next: [
+      "Finalise 2 proposals to deploy the application at the client",
+      "Client pitches planned for January",
       "Add a dashboard / KPI view",
       "Have the application tested (pentest)",
       "Assess the need for application signing and its ongoing maintenance",
     ],
     bt: "CDR / PIC (BT Academy)",
+    priority: "January client pitches",
   },
   UC5: {
     source: "DAIS",
@@ -160,11 +165,13 @@ export const AGENT_PROFILES_EN: Record<string, ProfileText> = {
       "Main features developed (new features in progress)",
       "Demo videos",
       "Reference slide and tool presentation",
-      "Published on AI Showcase",
     ],
-    next: ["Re-host the tool in the CYB environment (it currently depends on the CTO)"],
+    next: [
+      "Redevelop the tool in the CYB environment in BYOM (“Bring Your Own Model”) mode, removing its dependency on the CTO",
+      "Team working on the redevelopment in January",
+    ],
     bt: "All",
-    priority: "Retrieve the code from the CTO",
+    priority: "Redevelopment in BYOM mode",
   },
   UC10: {
     source: "Internal",
