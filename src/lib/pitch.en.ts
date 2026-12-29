@@ -185,7 +185,7 @@ export const THEME_LABELS_EN: Record<string, string> = {
 export const DEMO_SCENARIOS_EN: DemoScenario[] = [
   {
     code: "UC4",
-    name: "SAM – Security Advisor Mate",
+    name: "Security Design Reviewer (SAM)",
     tagline: "Your Security by Design assistant, at every phase of your projects.",
     audience: "IT departments, project managers and cyber teams",
     highlights: ["Architecture review in minutes", "Prioritised remediation plan", "Review of cyber clauses"],

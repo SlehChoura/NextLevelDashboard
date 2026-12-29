@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { AGENT_PROFILES, findAgentProfile } from "./agentProfiles"
+import { AGENT_PROFILES, agentDisplayName, findAgentProfile } from "./agentProfiles"
 import { SEED_REPORT } from "./seedData"
 
 describe("fiches des agents", () => {
@@ -15,6 +15,16 @@ describe("fiches des agents", () => {
     expect(findAgentProfile("CrisisMaker")?.code).toBe("UC8")
     expect(findAgentProfile("Booster EBIOS RM - Analyse de risques")?.code).toBe("UC9")
     expect(findAgentProfile("Agent inconnu")).toBeUndefined()
+  })
+
+  it("retrouve un agent renommé sous son ancien comme sous son nouveau nom", () => {
+    expect(findAgentProfile("Web Recon")?.code).toBe("UC6")
+    expect(findAgentProfile("Crosswinds")?.code).toBe("UC6")
+    expect(findAgentProfile("Kovex devient Role Miner")?.code).toBe("UC10")
+    const purifier = findAgentProfile("The Deliverable Purifier")
+    expect(agentDisplayName(findAgentProfile("Kovex"), "Kovex")).toBe("Role Miner")
+    expect(agentDisplayName(purifier, "The Deliverable Purifier")).toBe("The Deliverable Purifier")
+    for (const p of AGENT_PROFILES) if (p.formerName) expect(p.name).toBeTruthy()
   })
 
   it("ne publie que des liens https", () => {

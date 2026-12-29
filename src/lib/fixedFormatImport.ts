@@ -127,6 +127,16 @@ export interface FixedFormatImportResult {
 }
 
 /**
+ * Le fichier de pilotage annonce un changement de nom sous la forme « Ancien nom devient Nouveau
+ * nom » : seul le nouveau nom est gardé, pour que l'agent s'affiche sous son nom actuel (l'ancien
+ * reste visible sur sa fiche descriptive).
+ */
+export function currentName(label: string): string {
+  const renamed = /^(.+?)\s+devient\s+(.+)$/i.exec(label)
+  return renamed ? renamed[2].trim() : label
+}
+
+/**
  * Importe une feuille selon le seul format pris en charge par l'application : la première colonne
  * identifie l'élément suivi (ex: un agent/cas d'usage), les colonnes suivantes sont ses critères de
  * reporting. Entièrement déterministe : une ligne est une donnée réelle si sa première colonne est
@@ -171,7 +181,7 @@ export function buildFromSheet(sheet: ParsedSheet): FixedFormatImportResult {
   const ambiguousCells: AmbiguousCell[] = []
   const rows: DataRow[] = dataSourceRows.map((sourceRow) => {
     const rowId = makeId()
-    const rowLabel = String(sourceRow[0] ?? "").trim()
+    const rowLabel = currentName(String(sourceRow[0] ?? "").trim())
     const dataRow: DataRow = { __id: rowId, label: rowLabel }
 
     criterionColumns.forEach(({ index }, i) => {

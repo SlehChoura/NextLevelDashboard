@@ -90,7 +90,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "certifications",
     direction: "up",
     target: 10,
-    defaultCurrent: 12,
+    defaultCurrent: 32,
   },
   {
     id: "agents_disponibles",
@@ -101,7 +101,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "agents",
     direction: "up",
     target: 20,
-    defaultCurrent: 14,
+    defaultCurrent: 12,
   },
   {
     id: "agents_industrialises",
@@ -123,7 +123,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "missions",
     direction: "up",
     target: 50,
-    defaultCurrent: 52,
+    defaultCurrent: 56,
   },
   {
     id: "licences_claude",

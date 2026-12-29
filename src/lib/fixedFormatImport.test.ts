@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { applyNormalizations, buildFromSheet, hasPropaleType, isClientReadyStatus, normalizeKnownColumns, toYesNo } from "./fixedFormatImport"
+import { applyNormalizations, buildFromSheet, currentName, hasPropaleType, isClientReadyStatus, normalizeKnownColumns, toYesNo } from "./fixedFormatImport"
 import type { ParsedSheet } from "./excelImport"
 
 function sheet(headers: string[], rows: unknown[][]): ParsedSheet {
@@ -136,5 +136,20 @@ describe("helpers", () => {
     const next = applyNormalizations(rows, new Map([["r2::p", 50]]))
     expect(next[0]).toBe(rows[0])
     expect(next[1].p).toBe(50)
+  })
+})
+
+describe("agents renommés (« Ancien nom devient Nouveau nom »)", () => {
+  it("ne garde que le nouveau nom, à l'import comme dans le libellé seul", () => {
+    expect(currentName("Web Recon devient Crosswinds")).toBe("Crosswinds")
+    expect(currentName("Kovex  DEVIENT  Role Miner ")).toBe("Role Miner")
+    expect(currentName("RegWatch")).toBe("RegWatch")
+    const sheet: ParsedSheet = {
+      sheetNames: ["Agents"],
+      activeSheet: "Agents",
+      headers: ["Agent", "Status"],
+      rows: [["Smart Identity Analyzer devient IAM Cleansing Factory", "En développement"]],
+    }
+    expect(buildFromSheet(sheet).rows[0].label).toBe("IAM Cleansing Factory")
   })
 })

@@ -245,7 +245,7 @@ export interface DemoScenario {
 export const DEMO_SCENARIOS: DemoScenario[] = [
   {
     code: "UC4",
-    name: "SAM – Security Advisor Mate",
+    name: "Security Design Reviewer (SAM)",
     tagline: "Votre assistant Security by Design, à chaque phase de vos projets.",
     audience: "DSI, chefs de projet et équipes cyber",
     highlights: ["Relecture d'architecture en minutes", "Plan de remédiation priorisé", "Revue des clauses cyber"],
