@@ -3,6 +3,7 @@ import {
   CATEGORY_LABELS,
   computeStatus,
   findObjectiveIdByKey,
+  isEventReached,
   findObjectiveIdByLabel,
   OWNER_LABELS,
   PILOTAGE_OBJECTIVES,
@@ -64,5 +65,16 @@ describe("avancement et statut", () => {
 
   it("utilise la cible ajustée quand elle est fournie", () => {
     expect(computeStatus(up, 5, 5)).toBe("unlocked")
+  })
+})
+
+describe("isEventReached", () => {
+  it("annonce la Cyber Academy comme un événement réalisé, et garde les chiffres des autres objectifs", () => {
+    const byId = (id: string) => PILOTAGE_OBJECTIVES.find((o) => o.id === id)!
+    expect(isEventReached(byId("cyber_academy_ia"), 1)).toBe(true)
+    expect(isEventReached(byId("cyber_academy_ia"), 0)).toBe(false)
+    // Cible relevée à plusieurs éditions : le nombre redevient l'information utile.
+    expect(isEventReached(byId("cyber_academy_ia"), 2, 3)).toBe(false)
+    expect(isEventReached(byId("agents_industrialises"), 10)).toBe(false)
   })
 })

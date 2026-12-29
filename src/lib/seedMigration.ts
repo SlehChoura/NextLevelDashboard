@@ -117,12 +117,13 @@ export interface LocalChanges {
 }
 
 /**
- * Les données de ce navigateur l'emportent sur les nouvelles données de référence si elles viennent
- * d'un import plus récent que celles-ci, ou si elles ont été modifiées dans l'application (une
- * valeur corrigée, une action passée « Terminée »…) : ce travail n'est jamais écrasé en silence.
+ * Le plus récent l'emporte : les données de ce navigateur sont gardées si elles ont été importées ou
+ * modifiées dans l'application après la date des données de référence. Une modification plus ancienne
+ * cède la place au fichier de suivi : sinon une seule action cochée en novembre figeait toute la
+ * liste, et des actions terminées depuis restaient affichées en retard.
  */
 export function keepsLocalData({ importedAt, editedAt }: LocalChanges): boolean {
-  return importedSinceReference(importedAt) || typeof editedAt === "string"
+  return sinceReference(importedAt) || sinceReference(editedAt)
 }
 
 /**
@@ -144,7 +145,7 @@ interface PersistedPilotage {
 /**
  * Valeurs et cibles du pilotage à la mise à jour des données de référence. Elles sont remplacées
  * par celles du dernier fichier de suivi ({@link SEED_REFERENCE_AT}), sauf si l'onglet pilotage a
- * été importé depuis ou si une valeur a été modifiée dans l'application (voir {@link keepsLocalData}).
+ * été importé, ou une valeur modifiée dans l'application, depuis cette date (voir {@link keepsLocalData}).
  */
 export function refreshPilotage<T extends PersistedPilotage>(
   persisted: T,
@@ -157,16 +158,19 @@ export function refreshPilotage<T extends PersistedPilotage>(
 }
 
 /**
- * Un fichier a été importé dans ce navigateur depuis la date des données de référence : ses données,
- * plus récentes, l'emportent sur celles intégrées à l'application.
+ * Un import (ou une modification) fait dans ce navigateur depuis la date des données de référence : ses
+ * données, plus récentes, l'emportent sur celles intégrées à l'application.
  */
-export function importedSinceReference(lastImportAt: unknown): boolean {
-  return typeof lastImportAt === "string" && lastImportAt >= SEED_REFERENCE_AT
+export function sinceReference(changedAt: unknown): boolean {
+  return typeof changedAt === "string" && changedAt >= SEED_REFERENCE_AT
 }
 
+/** Titres corrigés dans les données de référence : l'ancienne forme, importée du fichier, n'est pas un ajout de l'utilisateur. */
+const CORRECTED_TITLES = ["Récuperer des vidéos updatés des agents"]
+
 /**
- * Actions à la mise à jour des données de référence. Sans import depuis leur date ni modification
- * dans l'application, les actions du fichier de suivi de référence remplacent celles enregistrées
+ * Actions à la mise à jour des données de référence. Sans import ni modification dans
+ * l'application depuis leur date, les actions du fichier de suivi de référence remplacent celles enregistrées
  * (statuts, échéances, nouvelles actions) ; les actions créées à la main, absentes du fichier, sont
  * conservées. Après un import plus récent ou une modification, rien ne change. Une liste
  * enregistrée illisible (stockage corrompu) est remplacée par les actions de référence.
@@ -177,7 +181,7 @@ export function refreshActions(actions: unknown, version: number, lastImportAt: 
     return version >= 4 ? (actions as ActionItem[]) : refreshSeedActions(actions)
   }
   const list = actions as ActionItem[]
-  const referenceTitles = new Set(SEED_ACTIONS.map((a) => normalizeTitle(a.title)))
+  const referenceTitles = new Set([...SEED_ACTIONS.map((a) => a.title), ...CORRECTED_TITLES].map(normalizeTitle))
   const userOnly = list.filter(
     (a) =>
       typeof a?.id === "string" &&
@@ -188,8 +192,8 @@ export function refreshActions(actions: unknown, version: number, lastImportAt: 
 }
 
 /**
- * Dashboard à la mise à jour des données de référence : sans import depuis leur date ni correction
- * dans l'application (« Modifier les données »), il reprend les agents du fichier de suivi de
+ * Dashboard à la mise à jour des données de référence : sans import ni correction dans
+ * l'application (« Modifier les données ») depuis leur date, il reprend les agents du fichier de suivi de
  * référence, en gardant le titre et les informations saisis.
  */
 export function refreshDashboard(report: ReportData, lastImportAt: unknown, editedAt: unknown = null): ReportData {
@@ -204,7 +208,7 @@ export function refreshDashboard(report: ReportData, lastImportAt: unknown, edit
 export function mergeSeedHistory(snapshots: unknown, lastImportAt: unknown = null): Snapshot[] {
   const stored = Array.isArray(snapshots) ? (snapshots as Snapshot[]).filter((s) => typeof s?.date === "string") : []
   const seedDates = new Set(SEED_HISTORY.map((s) => s.date))
-  const kept = importedSinceReference(lastImportAt) ? stored : stored.filter((s) => !seedDates.has(s.date))
+  const kept = sinceReference(lastImportAt) ? stored : stored.filter((s) => !seedDates.has(s.date))
   const dates = new Set(kept.map((s) => s.date))
   return [...kept, ...SEED_HISTORY.filter((s) => !dates.has(s.date))]
     .sort((a, b) => a.date.localeCompare(b.date))

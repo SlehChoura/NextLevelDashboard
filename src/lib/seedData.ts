@@ -16,7 +16,7 @@ import { PILOTAGE_OBJECTIVES } from "./pilotage"
  * persistés (localStorage) s'en servent pour rafraîchir les données initiales déjà enregistrées
  * dans le navigateur d'un visiteur précédent, sans toucher à ce qu'il a lui-même créé.
  */
-export const SEED_VERSION = 18
+export const SEED_VERSION = 19
 
 /**
  * Date du fichier de suivi dont sont tirées les valeurs de référence du pilotage : un navigateur
@@ -25,10 +25,10 @@ export const SEED_VERSION = 18
 export const SEED_PILOTAGE_DATE = "2026-12-29"
 
 /**
- * Instant d'intégration du dernier fichier de suivi : un import fait avant (même plus tôt le même
- * jour, quand deux versions du fichier se suivent) est plus ancien que ces données.
+ * Instant d'intégration du dernier fichier de suivi : un import ou une modification faits avant (même
+ * plus tôt le même jour, quand deux versions du fichier se suivent) sont plus anciens que ces données.
  */
-export const SEED_REFERENCE_AT = "2026-12-29T20:10:00.000Z"
+export const SEED_REFERENCE_AT = "2026-12-29T21:04:00.000Z"
 
 /** Colonnes de l'onglet "Agents IA4CYB" (première colonne = agent suivi, suivantes = critères). */
 export const DASHBOARD_HEADERS = [
@@ -53,7 +53,7 @@ export const DASHBOARD_HEADERS = [
  */
 export const DASHBOARD_ROWS: unknown[][] = [
   ["IAM Cleansing Factory", "Utilisable en mission opérationnelle", 1, 0.9, 1, 0.5, 0.6, "Non", 1, "Oui", "Oui"],
-  ["Crisis Maker", "Utilisable en mission opérationnelle", 1, 1, 0.75, 1, 1, "Non", 17, "Oui", "Oui"],
+  ["CrisisMaker", "Utilisable en mission opérationnelle", 1, 1, 0.75, 1, 1, "Non", 17, "Oui", "Oui"],
   ["Risk Analysis Booster", "Utilisable en mission opérationnelle", 1, 0.75, 1, 0.5, 1, "Oui", 3, "Oui", "Oui"],
   ["Crosswinds", "Utilisable en mission opérationnelle", 1, 1, 1, 0.25, 1, "Non", 20, "Oui", "Oui"],
   ["Benchmark Builder", "Utilisable en mission opérationnelle", 0.75, 1, 0.75, 1, 1, "En cours", 2, "Oui", "Oui"],
@@ -357,7 +357,7 @@ export const SEED_ACTIONS: ActionItem[] = [
   },
   {
     id: "seed-action-32",
-    title: "Récuperer des vidéos updatés des agents",
+    title: "Récupérer les vidéos mises à jour des agents",
     owner: "Anna VALIER",
     objectiveId: "agents_industrialises",
     status: "in_progress",

@@ -144,6 +144,7 @@ describe("agents renommés (« Ancien nom devient Nouveau nom »)", () => {
     expect(currentName("Web Recon devient Crosswinds")).toBe("Crosswinds")
     expect(currentName("Kovex  DEVIENT  Role Miner ")).toBe("Role Miner")
     expect(currentName("RegWatch")).toBe("RegWatch")
+    expect(currentName("Crisis Maker")).toBe("CrisisMaker")
     const sheet: ParsedSheet = {
       sheetNames: ["Agents"],
       activeSheet: "Agents",

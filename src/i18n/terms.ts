@@ -45,6 +45,11 @@ export function translateTerm(text: string, lang: Lang): string {
   return TERMS_EN[key(text)] ?? text
 }
 
+/** Pourcentage selon l'usage de la langue : « 85 % » en français (espace insécable), « 85% » en anglais. */
+export function formatPercent(value: number | string, lang: Lang): string {
+  return lang === "en" ? `${value}%` : `${value}\u00a0%`
+}
+
 /** Libellés courts pour les tableaux denses (en-têtes et statuts longs du fichier de suivi). */
 const SHORT_TERMS: Record<string, [string, string]> = {
   "nos agents ai4cyb": ["Agent", "Agent"],

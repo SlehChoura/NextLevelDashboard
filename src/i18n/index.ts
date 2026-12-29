@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
-import { translateTerm } from "./terms"
+import { formatPercent, translateTerm } from "./terms"
 import { objectiveText } from "./shared"
 import type { PilotageObjective } from "../lib/pilotage"
 
@@ -41,12 +41,16 @@ export interface I18n {
   /** Libellé connu du fichier de suivi (colonne, statut, Oui/Non…), traduit s'il est connu. */
   term: (text: string) => string
   /** Libellé, description et unité d'un objectif du pilotage dans la langue courante. */
-  objective: (o: PilotageObjective) => { label: string; description: string; unit: string }
+  objective: (o: PilotageObjective) => { label: string; description: string; unit: string; event?: string }
   /**
    * Nombre suivi de son libellé accordé : `n(3, ["action", "actions"], ["action", "actions"])`.
    * Règle française (0 et 1 au singulier) ou anglaise (1 seul au singulier).
    */
   n: (count: number, fr: [string, string], en: [string, string]) => string
+  /** Pourcentage : « 85 % » (fr, espace insécable) ou « 85% » (en). */
+  percent: (value: number | string) => string
+  /** Valeur suivie de son unité : « 14 agents », « 60 % ». */
+  quantity: (value: number | string, unit: string) => string
   /** Date « jj/mm/aaaa » (fr) ou « dd/mm/yyyy » (en-GB) à partir d'une date ou d'une chaîne ISO. */
   date: (value: Date | string, options?: Intl.DateTimeFormatOptions) => string
 }
@@ -64,6 +68,8 @@ export function makeI18n(lang: Lang): I18n {
       const one = lang === "en" ? Math.abs(count) === 1 : Math.abs(count) < 2
       return `${count} ${one ? singular : plural}`
     },
+    percent: (value) => formatPercent(value, lang),
+    quantity: (value, unit) => (unit === "%" ? formatPercent(value, lang) : `${value} ${unit}`),
     date: (value, options) => {
       const d = typeof value === "string" ? new Date(value.length === 10 ? `${value}T00:00:00` : value) : value
       return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleDateString(locale, options)

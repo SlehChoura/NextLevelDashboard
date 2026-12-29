@@ -192,7 +192,8 @@ export function DashboardPage() {
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight text-[var(--color-primary)]">{t("La maturité, agent par agent", "Maturity, agent by agent")}</h2>
                   <p className="mt-0.5 text-sm text-[var(--color-text-muted)]">
-                    {t("Plus la case est foncée, plus l'agent est avancé. Cliquez sur une colonne pour trier.", "The darker the cell, the more advanced the agent. Click a column to sort.")}
+                    {t("Plus la case est foncée, plus l'agent est avancé.", "The darker the cell, the more advanced the agent.")}
+                    <span className="no-print"> {t("Cliquez sur une colonne pour trier.", "Click a column to sort.")}</span>
                   </p>
                 </div>
                 <button

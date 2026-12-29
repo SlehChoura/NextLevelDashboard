@@ -122,7 +122,7 @@ export function useCombinedImport() {
           ? parts.join(" ")
           : t(
               "Aucun onglet reconnu dans ce fichier. Utilisez le modèle téléchargé (onglets « Suivi pilotage », « Actions », « Agents IA4CYB »).",
-              "No recognised sheet in this file. Use the downloaded template (sheets « Suivi pilotage » (steering), « Actions », « Agents IA4CYB » (AI agents)).",
+              "No recognised sheet in this file. Use the downloaded template (sheets “Suivi pilotage” for steering, “Actions”, and “Agents IA4CYB” for the agents).",
             ),
       )
       return true

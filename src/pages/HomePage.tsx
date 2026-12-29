@@ -57,7 +57,7 @@ export function HomePage() {
   const diff = latestDiff(snapshots)
   const lastUpdate = useLastDataUpdate()
   const [industrialisedOpen, setIndustrialisedOpen] = useState(false)
-  const { t, n, lang, locale, date, objective: objectiveText } = useI18n()
+  const { t, n, lang, locale, date, percent, objective: objectiveText } = useI18n()
 
   const computed = PILOTAGE_OBJECTIVES.map((objective) => {
     const current = values[objective.id] ?? objective.defaultCurrent
@@ -275,7 +275,7 @@ export function HomePage() {
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white">
                   <div className="anim-bar h-full rounded-full bg-[var(--color-accent)]" style={{ width: `${Math.min(100, nextSuccess.percent)}%` }} />
                 </div>
-                <span className="text-xs font-semibold text-[var(--color-accent)]">{nextSuccess.percent}%</span>
+                <span className="text-xs font-semibold text-[var(--color-accent)]">{percent(nextSuccess.percent)}</span>
               </div>
             </div>
           )}

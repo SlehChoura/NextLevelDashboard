@@ -3,15 +3,16 @@ import { countByCriterion } from "../../lib/criteria"
 import { colorFor } from "../../lib/chartColors"
 import { Card, CardTitle } from "../ui/Card"
 import { useI18n } from "../../i18n"
+import { shortTerm } from "../../i18n/terms"
 
 /**
  * Répartition des agents par statut : barre empilée (segments séparés par un filet blanc) et
  * légende détaillée, chaque statut nommé, compté et en pourcentage.
  */
 export function RagSummary({ criterion, rows, bare = false }: { criterion: Criterion; rows: DataRow[]; bare?: boolean }) {
-  const { t, term } = useI18n()
+  const { t, term, lang, percent } = useI18n()
   const counts = countByCriterion(rows, criterion).map((c) => ({ ...c, label: term(c.label) }))
-  const criterionLabel = term(criterion.label)
+  const criterionLabel = shortTerm(criterion.label, lang)
   const total = rows.length
   if (total === 0) return null
 
@@ -33,7 +34,7 @@ export function RagSummary({ criterion, rows, bare = false }: { criterion: Crite
             <span className="h-2.5 w-2.5 shrink-0 translate-y-[-1px] rounded-full" style={{ backgroundColor: colorFor(c.color, i) }} />
             <span className="min-w-0 text-[var(--color-text)]">{c.label}</span>
             <span className="ml-auto font-semibold text-[var(--color-text)]">{c.count}</span>
-            <span className="w-9 text-right text-xs text-[var(--color-text-muted)]">{Math.round((c.count / total) * 100)}%</span>
+            <span className="w-10 text-right text-xs text-[var(--color-text-muted)]">{percent(Math.round((c.count / total) * 100))}</span>
           </li>
         ))}
       </ul>
@@ -43,7 +44,7 @@ export function RagSummary({ criterion, rows, bare = false }: { criterion: Crite
   return (
     <Card className="p-5">
       <CardTitle>
-        {t("Répartition", "Breakdown")} — {criterionLabel}
+        {t(`Répartition par ${criterionLabel.toLowerCase()}`, `Breakdown by ${criterionLabel.toLowerCase()}`)}
       </CardTitle>
       {content}
     </Card>

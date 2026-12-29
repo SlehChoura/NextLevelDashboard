@@ -1,5 +1,5 @@
 import type { Lang } from "../i18n"
-import { translateTerm } from "../i18n/terms"
+import { formatPercent, translateTerm } from "../i18n/terms"
 import type { Criterion, CriterionOption, DataRow, ReportTemplate } from "../types"
 import { normalizeText, parseNumber } from "./cellParsing"
 
@@ -29,7 +29,7 @@ export function formatCellValue(criterion: Criterion, rawValue: unknown, lang: L
   }
   if (criterion.type === "percent") {
     const n = Number(rawValue)
-    return Number.isFinite(n) ? `${n}%` : String(rawValue)
+    return Number.isFinite(n) ? formatPercent(n, lang) : String(rawValue)
   }
   if (criterion.type === "date") {
     return formatDateValue(rawValue, lang === "en" ? "en-GB" : "fr-FR")

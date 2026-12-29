@@ -14,7 +14,7 @@ export function ProgressRing({
   color?: string
   label: string
 }) {
-  const { t } = useI18n()
+  const { t, percent: formatPercent } = useI18n()
   const clamped = Math.max(0, Math.min(100, percent))
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
@@ -34,7 +34,7 @@ export function ProgressRing({
         />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center text-[11px] font-semibold text-[var(--color-text)]">
-        {percent}%
+        {formatPercent(percent)}
       </span>
     </div>
   )

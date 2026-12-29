@@ -14,7 +14,7 @@ import { dashboardMetrics } from "../lib/dashboardMetrics"
 import { latestDiff, shortDate } from "../lib/history"
 import { isClientReadyStatus } from "../lib/fixedFormatImport"
 import { isLate, openActionsByDueDate, todayIso } from "../lib/actions"
-import { computeStatus, PILOTAGE_OBJECTIVES, progressPercent, visibleStatus } from "../lib/pilotage"
+import { computeStatus, isEventReached, PILOTAGE_OBJECTIVES, progressPercent, visibleStatus } from "../lib/pilotage"
 import { useI18n } from "../i18n"
 import { actionDueLabel, categoryLabel, visibleStatusLabel } from "../i18n/shared"
 
@@ -34,7 +34,7 @@ export function SynthesePage() {
   const targets = usePilotageStore((s) => s.targets)
   const actions = useActionsStore((s) => s.actions)
   const snapshots = useHistoryStore((s) => s.snapshots)
-  const { t, n, lang, date, objective: objectiveText } = useI18n()
+  const { t, n, lang, date, percent, quantity, objective: objectiveText } = useI18n()
 
   const diff = latestDiff(snapshots)
   const dataDate = snapshots.at(-1)?.date
@@ -71,7 +71,7 @@ export function SynthesePage() {
     : []
 
   return (
-    <div className="print-page print-zoom mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+    <div className="print-page print-zoom mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
       <div className="no-print mb-4 flex items-center justify-between gap-3">
         <Link to="/" className="text-sm text-[var(--color-text-muted)] hover:underline">
           ← {t("Accueil", "Home")}
@@ -155,12 +155,12 @@ export function SynthesePage() {
                 </td>
                 <td className={td}>{objectiveText(o.objective).label}</td>
                 <td className={`${td} whitespace-nowrap`}>
-                  {o.current} / {o.target} {objectiveText(o.objective).unit}
+                  {isEventReached(o.objective, o.current, o.target) ? t("Réalisé", "Done") : `${o.current} / ${quantity(o.target, objectiveText(o.objective).unit)}`}
                   {o.revised && (
                     <span className="ml-1 text-[11px] font-semibold text-[var(--color-warning)]">{t("cible révisée", "target revised")}</span>
                   )}
                 </td>
-                <td className={`${td} whitespace-nowrap`}>{o.percent}%</td>
+                <td className={`${td} whitespace-nowrap`}>{percent(o.percent)}</td>
                 <td className={`${td} whitespace-nowrap`}>
                   <Badge label={visibleStatusLabel(o.status, lang)} color={o.status === "unlocked" ? "success" : "warning"} />
                 </td>

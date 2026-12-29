@@ -138,7 +138,7 @@ export function BilanPage() {
     { value: metrics.agents, label: t("agents développés", "agents developed") },
     { value: value("missions_avec_agents"), label: t("missions avec nos agents", "engagements with our agents") },
     { value: value("consultants_vibe_coding"), label: t("consultants formés", "consultants trained") },
-    { value: makers, label: t("makers dans les équipes d'agents", "makers in the agent teams") },
+    { value: makers, label: t("makers, les consultants derrière nos agents", "makers, the consultants behind our agents") },
     { value: reachedCount, label: t(`objectifs atteints sur ${objectives.length}`, `objectives achieved out of ${objectives.length}`) },
   ]
 
@@ -288,7 +288,7 @@ export function BilanPage() {
               items={[
                 t(`${value("licences_claude")} makers équipés de Claude Code`, `${value("licences_claude")} makers equipped with Claude Code`),
                 t(`${value("demo_ai_showcase")} agents dotés d'un mode démo`, `${value("demo_ai_showcase")} agents with a demo mode`),
-                `${count(INITIATIVES.length, ["nouvelle initiative", "nouvelles initiatives"], ["new initiative", "new initiatives"])} ${t("déjà en préparation", "already in preparation")}`,
+                `${count(INITIATIVES.length, ["nouvelle initiative", "nouvelles initiatives"], ["new initiative", "new initiatives"])} ${t("portées par la communauté", "driven by the community")}`,
               ]}
             />
           </Tile>
@@ -503,13 +503,14 @@ function monthsBetween(points: { date: string }[]): number {
 }
 
 function Meter({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: number }) {
+  const { percent } = useI18n()
   return (
     <div className="flex items-center gap-3">
       <Icon className="h-4 w-4 shrink-0 text-[var(--color-accent)]" strokeWidth={1.75} aria-hidden />
       <div className="min-w-0 flex-1">
         <div className="flex justify-between gap-3 text-sm">
           <span className="text-[var(--color-text)]">{label}</span>
-          <span className="font-semibold text-[var(--color-primary)] tabular-nums">{value}%</span>
+          <span className="font-semibold text-[var(--color-primary)] tabular-nums">{percent(value)}</span>
         </div>
         <div className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--color-accent-soft)]">
           <div className="print-exact anim-bar h-full rounded-full bg-[var(--color-accent)]" style={{ width: `${Math.min(100, value)}%` }} />

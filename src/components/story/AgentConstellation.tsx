@@ -142,12 +142,17 @@ export function AgentConstellation({
           <p className="text-xs text-[var(--color-text-muted)]">{themeLabel(current.agent.theme, lang)}</p>
           <p className="mt-1 text-xs font-medium text-[var(--color-text)]">
             {current.agent.missions > 0
-              ? n(current.agent.missions, ["mission", "missions"], ["engagement", "engagements"])
+              ? n(current.agent.missions, ["mission réalisée", "missions réalisées"], ["engagement delivered", "engagements delivered"])
               : current.agent.ready
                 ? t("Prêt pour sa première mission", "Ready for its first engagement")
                 : t("En développement", "In development")}
-            {current.agent.makers.length > 0 && ` · ${n(current.agent.makers.length, ["maker", "makers"], ["maker", "makers"])}`}
           </p>
+          {current.agent.makers.length > 0 && (
+            <p className="text-xs text-[var(--color-text-muted)]">
+              {t("Équipe : ", "Team: ")}
+              {n(current.agent.makers.length, ["consultant", "consultants"], ["consultant", "consultants"])}
+            </p>
+          )}
         </div>
       )}
 
@@ -159,11 +164,11 @@ export function AgentConstellation({
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden />
-            {t("un maker", "a maker")}
+            {t("un consultant de son équipe (maker)", "a consultant on its team (maker)")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-0.5 w-4 rounded-full bg-[var(--color-energy)]" aria-hidden />
-            {t("un maker en commun", "a shared maker")}
+            {t("un consultant en commun", "a shared consultant")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-0.5 w-4 rounded-full bg-white/40" aria-hidden />

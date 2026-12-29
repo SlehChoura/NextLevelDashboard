@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
 import { ArrowRight, Check } from "lucide-react"
-import type { PilotageObjective } from "../../lib/pilotage"
+import { isEventReached, type PilotageObjective } from "../../lib/pilotage"
 import { useI18n } from "../../i18n"
 import { LineConcept } from "../ui/LineConcept"
 
@@ -16,7 +16,7 @@ export interface ShowcasedObjective {
  * signature, puis ce qu'il reste à débloquer et à quelle distance.
  */
 export function SuccessShowcase({ successes, remaining }: { successes: ShowcasedObjective[]; remaining: ShowcasedObjective[] }) {
-  const { t, objective: objectiveText } = useI18n()
+  const { t, percent: formatPercent, objective: objectiveText } = useI18n()
   const total = successes.length + remaining.length
   if (successes.length === 0) return null
   return (
@@ -43,8 +43,7 @@ export function SuccessShowcase({ successes, remaining }: { successes: Showcased
             </span>
             <span className="min-w-0">
               <span className="block text-2xl leading-none font-semibold tabular-nums">
-                {current}
-                {objective.unit === "%" ? " %" : ""}
+                {isEventReached(objective, current, target) ? objectiveText(objective).event : objective.unit === "%" ? formatPercent(current) : current}
                 {current > target && objective.direction === "up" && (
                   <span className="ml-2 text-xs font-semibold text-[var(--color-energy)]">{t(`cible ${target} dépassée`, `target of ${target} exceeded`)}</span>
                 )}
@@ -66,7 +65,7 @@ export function SuccessShowcase({ successes, remaining }: { successes: Showcased
                     <strong className="font-semibold">
                       {current} / {target}
                     </strong>
-                    <span className="text-white/75">{percent}%</span>
+                    <span className="text-white/75">{formatPercent(percent)}</span>
                   </span>
                   <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/20">
                     <span className="anim-bar block h-full rounded-full bg-white" style={{ width: `${Math.min(100, percent)}%` }} />

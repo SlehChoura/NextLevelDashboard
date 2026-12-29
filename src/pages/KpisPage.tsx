@@ -9,6 +9,7 @@ import { useI18n } from "../i18n"
 import { categoryLabel } from "../i18n/shared"
 import {
   computeStatus,
+  isEventReached,
   PILOTAGE_OBJECTIVES,
   progressPercent,
   visibleStatus,
@@ -28,7 +29,7 @@ export function KpisPage() {
   const values = usePilotageStore((s) => s.values)
   const targets = usePilotageStore((s) => s.targets)
   const [industrialisedOpen, setIndustrialisedOpen] = useState(false)
-  const { t, lang, objective: objectiveText } = useI18n()
+  const { t, lang, percent: formatPercent, objective: objectiveText } = useI18n()
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
@@ -66,8 +67,14 @@ export function KpisPage() {
                           <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{text.description}</p>
                         </div>
                         <p className="shrink-0 text-right text-sm whitespace-nowrap text-[var(--color-text-muted)]">
-                          <strong className="text-lg font-semibold text-[var(--color-primary)]">{current}</strong> / {target}
-                          <span className="block text-[11px]">{text.unit}</span>
+                          {isEventReached(objective, current, target) ? (
+                            <strong className="text-lg font-semibold text-[var(--color-primary)]">{t("Réalisé", "Done")}</strong>
+                          ) : (
+                            <>
+                              <strong className="text-lg font-semibold text-[var(--color-primary)]">{current}</strong> / {text.unit === "%" ? formatPercent(target) : target}
+                              {text.unit !== "%" && <span className="block text-[11px]">{text.unit}</span>}
+                            </>
+                          )}
                         </p>
                       </div>
                       <div className="mt-2 flex items-center gap-2">

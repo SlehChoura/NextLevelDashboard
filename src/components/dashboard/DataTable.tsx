@@ -38,7 +38,7 @@ export function DataTable({
   /** Rend le nom de chaque ligne cliquable (ouvre la fiche de l'agent). */
   onSelect?: (row: DataRow) => void
 }) {
-  const { t, term, lang, locale } = useI18n()
+  const { t, term, lang, locale, percent } = useI18n()
   const [sort, setSort] = useState<{ key: string; descending: boolean } | null>(null)
 
   const sorted = useMemo(() => {
@@ -108,13 +108,13 @@ export function DataTable({
                 <th
                   key={c.key}
                   aria-sort={active ? (sort.descending ? "descending" : "ascending") : undefined}
-                  className={`border-b border-[var(--color-border)] py-3 text-[11px] font-semibold text-[var(--color-text-muted)] ${c.type === "percent" ? "px-0.5" : "px-2 first:pl-4 last:pr-4"}`}
+                  className={`border-b border-[var(--color-border)] py-3 text-[11px] font-semibold text-[var(--color-text-muted)] ${c.type === "percent" ? "min-w-14 px-0.5 print:min-w-0" : "px-1.5 first:pl-4 last:pr-4 print:px-1"}`}
                 >
                   <button
                     type="button"
                     onClick={() => toggleSort(c)}
                     title={t(`Trier par ${term(c.label).toLowerCase()}`, `Sort by ${term(c.label).toLowerCase()}`)}
-                    className={`inline-flex w-full items-center gap-1 whitespace-nowrap hover:text-[var(--color-accent)] print:whitespace-normal ${active ? "text-[var(--color-accent)]" : ""} ${c.type === "percent" ? "justify-center" : c.type === "number" ? "justify-end" : ""}`}
+                    className={`inline-flex w-full items-center gap-1 leading-tight hover:text-[var(--color-accent)] ${active ? "text-[var(--color-accent)]" : ""} ${c.type === "percent" ? "justify-center text-center" : c.type === "number" ? "justify-end" : "text-left"}`}
                   >
                     {shortTerm(c.label, lang)}
                     {active && (sort.descending ? <ArrowDown className="h-3 w-3" aria-hidden /> : <ArrowUp className="h-3 w-3" aria-hidden />)}
@@ -130,7 +130,7 @@ export function DataTable({
               {template.criteria.map((c) => (
                 <td
                   key={c.key}
-                  className={`border-b border-[var(--color-border)] align-middle text-[var(--color-text)] ${c.type === "percent" ? "px-0.5 py-1" : "px-2 py-2.5 first:pl-4"} ${c.role === "label" ? "min-w-44 print:min-w-0" : ""}`}
+                  className={`border-b border-[var(--color-border)] align-middle text-[var(--color-text)] ${c.type === "percent" ? "px-0.5 py-1" : "px-1.5 py-2.5 first:pl-4 print:px-1"} ${c.role === "label" ? "min-w-40 print:min-w-0" : ""}`}
                 >
                   {cell(c, row)}
                 </td>
@@ -151,7 +151,7 @@ export function DataTable({
               {template.criteria.map((c) => {
                 if (c.role === "label") {
                   return (
-                    <th key={c.key} scope="row" className="px-2 py-3 first:pl-4 text-left font-semibold">
+                    <th key={c.key} scope="row" className="px-1.5 py-3 first:pl-4 print:px-1 text-left font-semibold">
                       {t("Moyenne ou total", "Average or total")}
                     </th>
                   )
@@ -160,20 +160,20 @@ export function DataTable({
                   const average = averageOfNumeric(rows, c.key)
                   return (
                     <td key={c.key} className="px-0.5 py-3 text-center text-xs tabular-nums">
-                      {average === null ? "—" : `${Math.round(average)}%`}
+                      {average === null ? "—" : percent(Math.round(average))}
                     </td>
                   )
                 }
                 if (c.type === "number") {
                   return (
-                    <td key={c.key} className="px-2 py-3 first:pl-4 text-right tabular-nums">
+                    <td key={c.key} className="px-1.5 py-3 first:pl-4 print:px-1 text-right tabular-nums">
                       {rows.reduce((sum, row) => sum + (parseNumber(row[c.key]) ?? 0), 0)}
                     </td>
                   )
                 }
                 const yes = rows.filter((row) => String(row[c.key] ?? "").trim().toLowerCase() === "oui").length
                 return (
-                  <td key={c.key} className="px-2 py-3 first:pl-4 text-xs tabular-nums">
+                  <td key={c.key} className="px-1.5 py-3 first:pl-4 print:px-1 text-xs tabular-nums">
                     {yes > 0 ? `${yes} / ${rows.length}` : ""}
                   </td>
                 )
