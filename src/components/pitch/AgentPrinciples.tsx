@@ -17,7 +17,7 @@ const PRINCIPLE_ICONS: Record<Principle["icon"], LucideIcon> = {
 const ROTATE_MS = 6000
 
 /**
- * Chapitre 2 : les principes communs à tous nos agents, un à la fois sous le projecteur. Ils
+ * Chapitre 3 : les principes communs à tous nos agents, un à la fois sous le projecteur. Ils
  * défilent seuls tant que personne n'en choisit un ; un clic sur un principe arrête le défilement.
  */
 export function AgentPrinciples() {

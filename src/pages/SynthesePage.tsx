@@ -16,7 +16,7 @@ import { isClientReadyStatus } from "../lib/fixedFormatImport"
 import { isLate, openActionsByDueDate, todayIso } from "../lib/actions"
 import { computeStatus, PILOTAGE_OBJECTIVES, progressPercent, visibleStatus } from "../lib/pilotage"
 import { useI18n } from "../i18n"
-import { categoryLabel, visibleStatusLabel } from "../i18n/shared"
+import { actionDueLabel, categoryLabel, visibleStatusLabel } from "../i18n/shared"
 
 const ACTIONS_SHOWN = 5
 
@@ -89,7 +89,7 @@ export function SynthesePage() {
         <Logo size={44} />
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-accent)]">{t("Comité IA4CYB", "AI4CYB committee")}</p>
-          <h1 className="text-2xl font-semibold text-[var(--color-text)]">{t("Synthèse des agents IA4CYB", "AI4CYB agents summary")}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-[var(--color-primary)] print:text-2xl">{t("Synthèse des agents IA4CYB", "AI4CYB agents summary")}</h1>
           <p className="text-sm text-[var(--color-text-muted)]">
             {t("Données au", "Data as of")} {dataDate ? date(dataDate) : "—"} ·{" "}
             {lang === "en"
@@ -173,7 +173,7 @@ export function SynthesePage() {
       <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] print:grid-cols-[3fr_2fr]">
         <section className="print-break-avoid overflow-x-auto rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]">
           <h2 className="px-4 pt-3 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-            {t(`Actions à arbitrer (${late.length} en retard)`, `Actions for decision (${late.length} overdue)`)}
+            {late.length > 0 ? t(`Actions à arbitrer (${late.length} en retard)`, `Actions for decision (${late.length} overdue)`) : t("Prochaines échéances", "Next due dates")}
           </h2>
           <table className="mt-2 w-full text-sm">
             <tbody>
@@ -183,7 +183,7 @@ export function SynthesePage() {
                     {a.title} <span className="text-xs text-[var(--color-text-muted)]">— {a.owner}</span>
                   </td>
                   <td className={`${td} whitespace-nowrap text-right`}>
-                    {a.dueDate ? date(a.dueDate) : "—"}
+                    {actionDueLabel(a, lang, date)}
                     {isLate(a, today) && (
                       <span className="ml-1.5 inline-block">
                         <Badge label={t("En retard", "Overdue")} color="danger" />
@@ -228,7 +228,7 @@ export function SynthesePage() {
 
       <section className="print-break-before print-annex mt-8">
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-          {t("Annexe — détail par agent", "Appendix — details by agent")}
+          {t("Annexe : maturité par agent", "Appendix: maturity by agent")}
         </h2>
         <DataTable template={report.template} rows={report.rows} />
       </section>

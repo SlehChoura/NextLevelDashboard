@@ -18,7 +18,7 @@ const STEP_ICONS: Record<string, LucideIcon> = {
 const STEP_MS = 3200
 
 /**
- * Chapitre 1 : la chaîne de vibe coding de la communauté, de l'idée à l'agent utilisé en mission,
+ * Chapitre 2 : la chaîne de vibe coding de la communauté, de l'idée à l'agent utilisé en mission,
  * en lecture animée ou étape par étape, puis les deux chemins de développement et la documentation
  * de la communauté.
  */

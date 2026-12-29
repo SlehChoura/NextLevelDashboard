@@ -60,15 +60,35 @@ export const MILESTONES_2026: Milestone[] = [
       "Objectif de 10 agents industrialisés atteint",
       "Cible de 50 missions utilisant nos agents dépassée",
       "10 agents publiés sur AI Showcase",
+      "32 certifications Claude obtenues, trois fois la cible",
       "Formations EBIOS RM (04/12) et NIS 2 (15/12) appuyées sur nos agents",
     ],
   },
 ]
 
-/** Chantiers annoncés pour 2027 (hors objectifs du pilotage encore ouverts, ajoutés automatiquement). */
+export interface AgendaItem {
+  /** Échéance affichée (« 15 janvier », « 1er trimestre »). */
+  when: string
+  items: string[]
+}
+
+/**
+ * Premiers rendez-vous de 2027. Sources : échéances de l'onglet « Actions » (15/01, 20/01, 31/01) et
+ * prochaines étapes des agents ; les titres sont réécrits pour être lus par la direction.
+ */
+export const AGENDA_2027: AgendaItem[] = [
+  {
+    when: "15 janvier",
+    items: ["Besoins budgétaires 2027 de la communauté", "Règles de protection des données en mission", "Nouvelles vidéos des agents", "Dashboard de pilotage automatisé"],
+  },
+  { when: "20 janvier", items: ["Budget 2027 de la communauté"] },
+  { when: "31 janvier", items: ["Guidelines de secure vibe coding centralisées", "Liste des prochains cas d'usage à développer"] },
+  { when: "1er trimestre", items: ["Agent de renseignement sur la menace (CTI) industrialisé"] },
+]
+
+/** Ambitions pour 2027 (hors objectifs du pilotage encore ouverts, ajoutés automatiquement). */
 export const PERSPECTIVES_2027 = [
-  "Cadrer le budget 2027 de la communauté (événements, développement, tokens, machines), objectif 20 janvier",
-  "Industrialiser l'agent de renseignement sur la menace (CTI) au premier trimestre",
-  "Établir les règles de protection des données pour les agents en mission",
+  "Donner à chaque agent un cadre clair de protection des données, pour l'utiliser plus vite en mission",
+  "Compléter les modes démo et les propositions commerciales types, pour montrer et vendre plus d'agents",
   "Faire grandir le catalogue avec les nouvelles initiatives de la communauté",
 ]

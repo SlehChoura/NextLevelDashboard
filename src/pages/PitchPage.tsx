@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
-import { Bot, Compass, Factory, PlayCircle, Workflow } from "lucide-react"
+import { useCallback, useEffect, useState, type ReactNode } from "react"
+import { Bot, Compass, Factory, MessageCircleQuestion, PlayCircle, Workflow } from "lucide-react"
 import { PitchHero, type HeroStat } from "../components/pitch/PitchHero"
+import { ClientNeeds } from "../components/pitch/ClientNeeds"
+import { PitchStory } from "../components/pitch/PitchStory"
 import { MakerChain } from "../components/pitch/MakerChain"
 import { AgentPrinciples } from "../components/pitch/AgentPrinciples"
 import { IndustrialisationPilotage } from "../components/pitch/IndustrialisationPilotage"
@@ -12,7 +14,8 @@ import { dashboardMetrics } from "../lib/dashboardMetrics"
 import { useI18n } from "../i18n"
 
 const CHAPTERS = [
-  { id: "makers", label: "Des makers outillés", labelEn: "Well-equipped makers", icon: Workflow },
+  { id: "enjeux", label: "Vos enjeux", labelEn: "Your challenges", icon: MessageCircleQuestion },
+  { id: "makers", label: "Nos makers", labelEn: "Our makers", icon: Workflow },
   { id: "principes", label: "Nos principes", labelEn: "Our principles", icon: Compass },
   { id: "industrialisation", label: "Industrialiser", labelEn: "Industrialise", icon: Factory },
   { id: "agents", label: "Nos agents", labelEn: "Our agents", icon: Bot },
@@ -23,7 +26,7 @@ type ChapterId = (typeof CHAPTERS)[number]["id"]
 
 function Chapter({ id, index, title, intro, children }: { id: ChapterId; index: number; title: string; intro: string; children: ReactNode }) {
   return (
-    <section id={`pitch-${id}`} className="scroll-mt-24 pt-14" aria-labelledby={`pitch-${id}-title`}>
+    <section id={`pitch-${id}`} className="scroll-mt-16 pt-16" aria-labelledby={`pitch-${id}-title`}>
       <div className="mb-6 flex items-end gap-4">
         <span className="text-5xl leading-none font-semibold text-[var(--color-accent)]/15 tabular-nums sm:text-6xl" aria-hidden>
           {String(index).padStart(2, "0")}
@@ -41,14 +44,14 @@ function Chapter({ id, index, title, intro, children }: { id: ChapterId; index: 
 }
 
 /**
- * Page de présentation de la communauté AI4CYB Makers à un client : en quatre chapitres, la chaîne
- * de vibe coding, les principes de développement, les agents et deux démos guidées. Un mode
- * présentation passe en plein écran ; les flèches du clavier passent d'un chapitre à l'autre.
+ * Page de présentation de la communauté AI4CYB Makers à un client, en six chapitres : ses enjeux et les
+ * agents qui y répondent, la chaîne de vibe coding, les principes, l'industrialisation, le catalogue et
+ * deux démos guidées. Page suivante / précédente change de chapitre ; le mode présentation en projette
+ * l'essentiel, un écran à la fois (PitchStory).
  */
 export function PitchPage() {
-  const rootRef = useRef<HTMLDivElement>(null)
-  const [activeChapter, setActiveChapter] = useState<ChapterId>("makers")
-  const [fullscreen, setFullscreen] = useState(false)
+  const [activeChapter, setActiveChapter] = useState<ChapterId>("enjeux")
+  const [presenting, setPresenting] = useState(false)
   const { t, lang } = useI18n()
 
   const report = useReportStore((s) => s.report)
@@ -83,7 +86,7 @@ export function PitchPage() {
     return () => observer.disconnect()
   }, [])
 
-  // Mode présentation : flèches et Page suivante / précédente changent de chapitre.
+  // Page suivante / précédente (ou Alt + flèches) changent de chapitre.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null
@@ -100,30 +103,19 @@ export function PitchPage() {
     return () => window.removeEventListener("keydown", onKey)
   }, [activeChapter, goTo])
 
-  useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === rootRef.current)
-    document.addEventListener("fullscreenchange", onChange)
-    return () => document.removeEventListener("fullscreenchange", onChange)
-  }, [])
-
-  function toggleFullscreen() {
-    if (document.fullscreenElement) void document.exitFullscreen()
-    else void rootRef.current?.requestFullscreen?.()
-  }
-
   const chapterIndex = CHAPTERS.findIndex((c) => c.id === activeChapter)
 
   return (
-    <div ref={rootRef} className="pitch-root">
+    <div>
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
-        <PitchHero stats={stats} fullscreen={fullscreen} onToggleFullscreen={toggleFullscreen} onStart={() => goTo("makers")} />
+        <PitchHero stats={stats} onPresent={() => setPresenting(true)} onStart={() => goTo("enjeux")} />
 
         {/* Navigation entre chapitres, toujours visible pendant la présentation. */}
         <nav
           aria-label={t("Chapitres du pitch", "Pitch chapters")}
           className="no-print sticky top-2 z-30 mt-6 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)]/90 p-1.5 shadow-[var(--shadow-card)] backdrop-blur"
         >
-          <ol className="relative grid grid-cols-5">
+          <ol className="relative grid grid-cols-6">
             <span
               className="absolute inset-y-0 rounded-full transition-all duration-500"
               style={{ width: `${100 / CHAPTERS.length}%`, left: `${(chapterIndex * 100) / CHAPTERS.length}%`, background: "var(--gradient-brand)" }}
@@ -155,8 +147,17 @@ export function PitchPage() {
         </nav>
 
         <Chapter
-          id="makers"
+          id="enjeux"
           index={1}
+          title={t("Vos enjeux, et les agents qui y répondent", "Your challenges, and the agents that meet them")}
+          intro={t("Choisissez la question qui vous parle : un agent y répond déjà.", "Pick the question that speaks to you: an agent already answers it.")}
+        >
+          <ClientNeeds />
+        </Chapter>
+
+        <Chapter
+          id="makers"
+          index={2}
           title={t("Des makers, et toute une chaîne de vibe coding sécurisée", "Makers, backed by a complete and secure vibe coding chain")}
           intro={t(
             "Chez Wavestone Cybersécurité, les consultants conçoivent eux-mêmes leurs agents IA, sur une chaîne de vibe coding complète, sécurisée et documentée.",
@@ -168,7 +169,7 @@ export function PitchPage() {
 
         <Chapter
           id="principes"
-          index={2}
+          index={3}
           title={t("Des principes communs à tous nos agents", "Principles shared by all our agents")}
           intro={t(
             "Six règles de conception, les mêmes pour chaque agent, avant qu'il ne soit proposé en mission.",
@@ -180,7 +181,7 @@ export function PitchPage() {
 
         <Chapter
           id="industrialisation"
-          index={3}
+          index={4}
           title={t("Industrialiser nos agents, et les piloter", "Industrialising our agents, and steering them")}
           intro={t(
             "Un objectif chiffré, des critères exigeants et un suivi continu : chaque agent progresse sur une trajectoire mesurée.",
@@ -192,7 +193,7 @@ export function PitchPage() {
 
         <Chapter
           id="agents"
-          index={4}
+          index={5}
           title={t("Des agents déjà au service de nos missions", "Agents already serving our engagements")}
           intro={t(
             "Identité, conformité, audit, gestion de crise : un catalogue qui grandit chaque mois, avec des démos accessibles en direct.",
@@ -204,7 +205,7 @@ export function PitchPage() {
 
         <Chapter
           id="demo"
-          index={5}
+          index={6}
           title={t("Place à la démo", "Over to the demo")}
           intro={t(
             "Deux agents en action, fonctionnalité par fonctionnalité, et ce qu'ils changent pour vos équipes.",
@@ -239,6 +240,7 @@ export function PitchPage() {
           </div>
         </section>
       </div>
+      {presenting && <PitchStory onClose={() => setPresenting(false)} />}
     </div>
   )
 }

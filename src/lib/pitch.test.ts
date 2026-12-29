@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { AGENT_PROFILES } from "./agentProfiles"
-import { AGENT_THEMES, communityDocUrl, COMMUNITY_DOCS, DEMO_SCENARIOS, MATURITY_AXES, VIBE_CHAIN } from "./pitch"
+import { pitchContent } from "./pitch.en"
+import { bilanContent } from "./bilan.en"
+import { AGENT_THEMES, CLIENT_NEEDS, communityDocUrl, COMMUNITY_DOCS, DEMO_SCENARIOS, MATURITY_AXES, VIBE_CHAIN } from "./pitch"
 
 describe("contenu de la page Pitch client", () => {
   const codes = new Set(AGENT_PROFILES.map((p) => p.code))
@@ -12,6 +14,12 @@ describe("contenu de la page Pitch client", () => {
       expect(demo.url).toMatch(/^https:\/\//)
     }
     for (const code of codes) expect(AGENT_THEMES[code], code).toBeDefined()
+  })
+
+  it("rattache chaque enjeu client à un agent connu, dans les deux langues", () => {
+    for (const need of CLIENT_NEEDS) expect(codes.has(need.code), need.code).toBe(true)
+    expect(pitchContent("en").clientNeeds.map((need) => need.code)).toEqual(CLIENT_NEEDS.map((need) => need.code))
+    expect(new Set(CLIENT_NEEDS.map((need) => need.code)).size).toBe(CLIENT_NEEDS.length)
   })
 
   it("donne des liens https uniques vers la documentation de la communauté", () => {
@@ -43,5 +51,9 @@ describe("contenu de la page Bilan 2026", () => {
     expect(MILESTONES_2026.map((m) => m.period)).toEqual(["Juin – juillet", "Septembre", "Octobre", "Novembre", "Décembre"])
     for (const m of MILESTONES_2026) expect(m.items.length).toBeGreaterThan(2)
     expect(PERSPECTIVES_2027.length).toBeGreaterThan(0)
+    const [fr, en] = [bilanContent("fr"), bilanContent("en")]
+    expect(en.milestones.map((m) => m.items.length)).toEqual(fr.milestones.map((m) => m.items.length))
+    expect(en.agenda.map((a) => a.items.length)).toEqual(fr.agenda.map((a) => a.items.length))
+    expect(en.perspectives).toHaveLength(fr.perspectives.length)
   })
 })

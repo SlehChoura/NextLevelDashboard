@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { PageHeader } from "../components/ui/PageHeader"
-import { Bot, Check, GraduationCap, Megaphone, ServerCog, Trophy, type LucideIcon } from "lucide-react"
+import { Bot, Check, GraduationCap, Megaphone, Pencil, ServerCog, Trophy, type LucideIcon } from "lucide-react"
 import { Link, useSearchParams } from "react-router-dom"
 import { IndustrialisedAgentsDialog } from "../components/common/IndustrialisedAgentsDialog"
 import { useReportStore } from "../store/reportStore"
@@ -96,44 +96,49 @@ function AchievementCard({
 
   return (
     <article className="flex flex-col rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-            <CategoryIcon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-          </div>
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
-              {categoryLabel(objective.category, lang)}
-            </p>
-            <h3 className="text-sm font-semibold text-[var(--color-text)]">{text.label}</h3>
-          </div>
+      <div className="flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)]" title={categoryLabel(objective.category, lang)}>
+          <CategoryIcon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
         </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold whitespace-nowrap ${STATUS_BADGE_CLASS[status]}`}>
-          {visibleStatusLabel(status, lang)}
-        </span>
+        <div className="min-w-0 flex-1">
+          <h4 className="text-base leading-snug font-semibold text-[var(--color-text)]">{text.label}</h4>
+          <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
+            {categoryLabel(objective.category, lang)} · {ownerLabel(objective.owner, lang)}
+          </p>
+        </div>
+        {!editing && (
+          <button
+            type="button"
+            onClick={() => {
+              setCurrentDraft(String(current))
+              setTargetDraft(String(target))
+              setEditing(true)
+            }}
+            aria-label={t(`Modifier la valeur ou la cible : ${text.label}`, `Edit the value or target: ${text.label}`)}
+            title={t("Modifier la valeur ou la cible", "Edit the value or target")}
+            className="no-print shrink-0 rounded-full p-2 text-[var(--color-text-muted)] transition-colors duration-200 hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent)]"
+          >
+            <Pencil className="h-4 w-4" aria-hidden />
+          </button>
+        )}
       </div>
 
       <p className="mt-3 text-sm text-[var(--color-text-muted)]">{text.description}</p>
 
-      <div className="mt-4 flex items-end justify-between gap-4">
-        <div>
-          <strong className="block text-2xl font-bold text-[var(--color-text)]">{formatNumber(current, locale)}</strong>
-          <span className="text-xs text-[var(--color-text-muted)]">{t("actuel", "current")} · {text.unit}</span>
+      <div className="mt-auto pt-4">
+        <p className="flex items-baseline gap-2">
+          <strong className="text-3xl font-semibold tracking-tight text-[var(--color-primary)] tabular-nums">{formatNumber(current, locale)}</strong>
+          <span className="text-sm text-[var(--color-text-muted)]">
+            {t("sur", "of")} {formatNumber(target, locale)} {text.unit}
+          </span>
+          <span className={`ml-auto rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${STATUS_BADGE_CLASS[status]}`}>
+            {status === "unlocked" ? <Check className="mr-1 inline h-3 w-3" strokeWidth={3} aria-hidden /> : null}
+            {percent}%<span className="sr-only"> · {visibleStatusLabel(status, lang)}</span>
+          </span>
+        </p>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--color-border)]">
+          <div className="anim-bar h-full rounded-full transition-all" style={{ width: `${barWidth}%`, backgroundColor: PROGRESS_BAR_COLOR[status] }} />
         </div>
-        <div className="text-right">
-          <strong className="block text-2xl font-bold text-[var(--color-text-muted)]">{formatNumber(target, locale)}</strong>
-          <span className="text-xs text-[var(--color-text-muted)]">{t("cible", "target")}</span>
-        </div>
-      </div>
-
-      <div className="mt-3 flex items-center gap-3">
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--color-border)]">
-          <div
-            className="anim-bar h-full rounded-full transition-all"
-            style={{ width: `${barWidth}%`, backgroundColor: PROGRESS_BAR_COLOR[status] }}
-          />
-        </div>
-        <span className="min-w-[42px] text-right text-xs font-bold text-[var(--color-text)]">{percent}%</span>
       </div>
 
       {activeRevision && (
@@ -157,14 +162,8 @@ function AchievementCard({
         </button>
       )}
 
-      <div className="mt-3 flex justify-between gap-4 text-xs">
-        <span className="text-[var(--color-text-muted)]">{t("Responsable", "Owner")}</span>
-        <span className="font-medium text-[var(--color-text)]">{ownerLabel(objective.owner, lang)}</span>
-      </div>
-
-      <div className="mt-auto pt-4">
-        {editing ? (
-          <div className="space-y-2 border-t border-[var(--color-border)] pt-3">
+      {editing && (
+          <div className="mt-4 space-y-2 border-t border-[var(--color-border)] pt-3">
             <div className="flex items-center gap-2">
               <label className="flex-1 text-xs text-[var(--color-text-muted)]">
                 {t("Valeur actuelle", "Current value")}
@@ -212,19 +211,7 @@ function AchievementCard({
               </button>
             </div>
           </div>
-        ) : (
-          <button
-            onClick={() => {
-              setCurrentDraft(String(current))
-              setTargetDraft(String(target))
-              setEditing(true)
-            }}
-            className="w-full rounded-lg border border-[var(--color-border)] py-1.5 text-xs font-medium text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
-          >
-            {t("Modifier la valeur ou la cible", "Edit the value or target")}
-          </button>
-        )}
-      </div>
+      )}
     </article>
   )
 }
@@ -271,7 +258,6 @@ export function PilotagePage() {
   )
 
   const unlockedCount = computed.filter((c) => c.status === "unlocked").length
-  const accelerateCount = computed.filter((c) => c.status === "accelerate").length
   const averageProgress = Math.round(
     computed.reduce((sum, c) => sum + Math.min(100, c.percent), 0) / computed.length,
   )
@@ -287,7 +273,11 @@ export function PilotagePage() {
       (ownerFilter === "all" || c.objective.owner === ownerFilter),
   )
 
-  const unlockedItems = computed.filter((c) => c.status === "unlocked")
+  // Ce qui reste à débloquer d'abord (au plus près du but), puis les succès.
+  const sections = [
+    { id: "accelerate", title: t("À débloquer", "To unlock"), items: filtered.filter((c) => c.status === "accelerate").sort((a, b) => b.percent - a.percent) },
+    { id: "unlocked", title: t("Succès débloqués", "Achievements unlocked"), items: filtered.filter((c) => c.status === "unlocked") },
+  ].filter((section) => section.items.length > 0)
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
@@ -317,50 +307,40 @@ export function PilotagePage() {
 
       <IndustrialisedAgentsDialog open={industrialisedOpen} onClose={() => setIndustrialisedOpen(false)} />
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
-            {t("Succès débloqués", "Achievements unlocked")}
+      <section
+        className="print-exact mt-6 grid items-center gap-8 rounded-3xl p-6 text-white shadow-[var(--shadow-raised)] sm:p-8 lg:grid-cols-[1fr_1.2fr]"
+        style={{ background: "radial-gradient(110% 100% at 90% 0%, #4a21d0 0%, #2c1680 45%, #130835 100%)" }}
+      >
+        <div>
+          <p className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <span className="text-[var(--color-energy)]">{t(`${unlockedCount} succès débloqués`, `${unlockedCount} achievements unlocked`)}</span>{" "}
+            {t(`sur ${computed.length}`, `out of ${computed.length}`)}
           </p>
-          <p className="mt-2 text-3xl font-bold text-[var(--color-success)]">{unlockedCount}</p>
-          <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t("objectifs atteints", "objectives achieved")}</p>
-        </div>
-        <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
-            {t("À accélérer", "To accelerate")}
-          </p>
-          <p className="mt-2 text-3xl font-bold text-[var(--color-warning)]">{accelerateCount}</p>
-          <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t("objectifs restants", "objectives remaining")}</p>
-        </div>
-        <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
-            {t("Avancement global", "Overall progress")}
-          </p>
-          <p className="mt-2 text-3xl font-bold text-[var(--color-accent)]">{averageProgress}%</p>
-          <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t("progression moyenne", "average progress")}</p>
-        </div>
-      </div>
-
-      {nextSuccess && (
-        <div className="mt-8 flex flex-col gap-4 rounded-xl border border-[var(--color-accent)]/25 bg-[var(--color-accent)]/5 p-5 sm:flex-row sm:items-center">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white" style={{ background: "var(--gradient-brand)" }}>
-            <Trophy className="h-6 w-6" strokeWidth={1.75} aria-hidden />
+          <div className="mt-5 flex gap-1.5" aria-hidden>
+            {[...computed]
+              .sort((x, y) => y.percent - x.percent)
+              .map((c) => (
+                <span key={c.objective.id} title={objText(c.objective).label} className="h-3 flex-1 overflow-hidden rounded-full bg-white/20">
+                  <span className={`anim-bar block h-full rounded-full ${c.status === "unlocked" ? "bg-[var(--color-energy)]" : "bg-white/80"}`} style={{ width: `${Math.min(100, c.percent)}%` }} />
+                </span>
+              ))}
           </div>
-          <div className="flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--color-accent)]">
-              {t("Prochain succès à débloquer", "Next achievement to unlock")}
-            </p>
-            <h3 className="text-base font-semibold text-[var(--color-text)]">{objText(nextSuccess.objective).label}</h3>
-            <p className="text-sm text-[var(--color-text-muted)]">
-              {formatNumber(nextSuccess.current, locale)} / {formatNumber(nextSuccess.target, locale)} {objText(nextSuccess.objective).unit}
-            </p>
-          </div>
-          <div className="text-right">
-            <strong className="block text-2xl font-bold text-[var(--color-accent)]">{nextSuccess.percent}%</strong>
-            <span className="text-xs text-[var(--color-text-muted)]">{t("de la cible", "of target")}</span>
-          </div>
+          <p className="mt-3 text-sm text-white/80">{t(`Avancement moyen : ${averageProgress} %`, `Average progress: ${averageProgress}%`)}</p>
         </div>
-      )}
+        {nextSuccess && (
+          <div className="flex items-center gap-5 rounded-2xl border border-white/20 bg-white/8 p-5">
+            <Trophy className="h-10 w-10 shrink-0 text-[var(--color-energy)]" strokeWidth={1.5} aria-hidden />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-white/75">{t("Prochain succès à débloquer", "Next achievement to unlock")}</p>
+              <h2 className="text-lg leading-snug font-semibold">{objText(nextSuccess.objective).label}</h2>
+              <p className="text-sm text-white/80">
+                {formatNumber(nextSuccess.current, locale)} / {formatNumber(nextSuccess.target, locale)} {objText(nextSuccess.objective).unit}
+              </p>
+            </div>
+            <strong className="text-3xl font-semibold tabular-nums">{nextSuccess.percent}%</strong>
+          </div>
+        )}
+      </section>
 
       <h2 className="mt-10 text-lg font-semibold text-[var(--color-text)]">{t("Objectifs du pilotage", "Steering objectives")}</h2>
 
@@ -444,48 +424,34 @@ export function PilotagePage() {
           {t("Aucun objectif ne correspond aux filtres sélectionnés.", "No objective matches the selected filters.")}
         </div>
       ) : (
-        <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          {filtered.map(({ objective, current, target }) => (
-            <AchievementCard
-              key={objective.id}
-              objective={objective}
-              current={current}
-              target={target}
-              revision={revisionOf(objective.id)}
-              agentList={
-                objective.id === "agents_industrialises" && hasIndustrialisedColumn
-                  ? { count: industrialisedCount, label: t("agents industrialisés", "industrialised agents"), onOpen: () => setIndustrialisedOpen(true) }
-                  : undefined
-              }
-              onSave={(newCurrent, newTarget) => {
-                setValue(objective.id, newCurrent)
-                setTarget(objective.id, newTarget)
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      {unlockedItems.length > 0 && (
-        <div className="mt-10">
-          <h2 className="text-lg font-semibold text-[var(--color-text)]">{t("Succès débloqués", "Achievements unlocked")}</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            {unlockedItems.map(({ objective, current, target }) => (
-              <div
-                key={objective.id}
-                className="rounded-xl border border-[var(--color-success)]/25 bg-[var(--color-success)]/8 p-4"
-              >
-                <strong className="flex items-start gap-1.5 text-sm text-[var(--color-text)]">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-success)]" strokeWidth={2.5} aria-hidden />
-                  {objText(objective).label}
-                </strong>
-                <span className="text-xs text-[var(--color-text-muted)]">
-                  {formatNumber(current, locale)} / {formatNumber(target, locale)} {objText(objective).unit}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
+        sections.map((section) => (
+          <section key={section.id} className="mt-6">
+            <h3 className="flex items-center gap-3 text-base font-semibold text-[var(--color-primary)]">
+              {section.title}
+              <span className="rounded-full bg-[var(--color-accent-soft)] px-2.5 py-0.5 text-xs text-[var(--color-accent)]">{section.items.length}</span>
+            </h3>
+            <div className={`mt-3 grid gap-4 md:grid-cols-2 ${section.items.length === 4 ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
+              {section.items.map(({ objective, current, target }) => (
+                <AchievementCard
+                  key={objective.id}
+                  objective={objective}
+                  current={current}
+                  target={target}
+                  revision={revisionOf(objective.id)}
+                  agentList={
+                    objective.id === "agents_industrialises" && hasIndustrialisedColumn
+                      ? { count: industrialisedCount, label: t("agents industrialisés", "industrialised agents"), onOpen: () => setIndustrialisedOpen(true) }
+                      : undefined
+                  }
+                  onSave={(newCurrent, newTarget) => {
+                    setValue(objective.id, newCurrent)
+                    setTarget(objective.id, newTarget)
+                  }}
+                />
+              ))}
+            </div>
+          </section>
+        ))
       )}
     </div>
   )

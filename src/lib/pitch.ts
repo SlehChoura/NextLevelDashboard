@@ -214,6 +214,84 @@ export const AGENT_THEMES: Record<string, string> = {
   UC14: "Pilotage des services",
 }
 
+/** Une question que se pose un client, et l'agent qui y répond. */
+export interface ClientNeed {
+  /** Référence du cas d'usage (voir AGENT_PROFILES). */
+  code: string
+  question: string
+  /** Ce que fait l'agent, tiré de sa fiche. */
+  answer: string
+  /** Ce que le client y gagne. */
+  gain: string
+}
+
+/**
+ * Le pitch commence par les questions du client, pas par nos outils. Chaque réponse reprend la fiche de
+ * l'agent (AGENT_PROFILES) ou sa démo : aucun bénéfice n'est ajouté ici.
+ */
+export const CLIENT_NEEDS: ClientNeed[] = [
+  {
+    code: "UC8",
+    question: "Sommes-nous prêts à vivre une crise cyber ?",
+    answer: "Conçoit des exercices de crise immersifs et génère leurs contenus : e-mails, articles de presse, messages, appels.",
+    gain: "Des semaines de préparation ramenées à quelques heures, avec vos propres modèles d'IA si vous le souhaitez.",
+  },
+  {
+    code: "UC6",
+    question: "Nos applications web résisteraient-elles à une attaque ?",
+    answer: "Prend en charge les tâches répétitives d'un test d'intrusion web, avec un haut niveau de confidentialité.",
+    gain: "Les pentesteurs consacrent leur temps aux attaques complexes, là où se cache la valeur.",
+  },
+  {
+    code: "UC4",
+    question: "Comment intégrer la sécurité dans tous nos projets ?",
+    answer: "Guide les équipes projet à chaque phase, relit les documents d'architecture et les clauses cyber des contrats.",
+    gain: "Un rapport de conformité, et un plan de remédiation priorisé à partir de vos scans de vulnérabilités.",
+  },
+  {
+    code: "UC9",
+    question: "Comment mener nos analyses de risques plus vite ?",
+    answer: "Accélère les analyses EBIOS RM à partir des données et des documents de la mission.",
+    gain: "Des livrables structurés, générés automatiquement puis relus par un expert.",
+  },
+  {
+    code: "UC1",
+    question: "Où en sommes-nous par rapport aux autres ?",
+    answer: "Remplit le questionnaire d'audit à partir des échanges en atelier, puis compare vos résultats au benchmark Wavestone.",
+    gain: "Une analyse détaillée de vos forces et de vos faiblesses, restituée plus tôt.",
+  },
+  {
+    code: "UC11",
+    question: "Comment suivre NIS 2 dans tous nos pays ?",
+    answer: "Lit chaque semaine environ 80 sources officielles et de presse sur la transposition de NIS 2 dans 29 pays européens.",
+    gain: "Des nouveautés validées par des experts, et des rapports prêts à présenter.",
+  },
+  {
+    code: "UC7",
+    question: "Nos données d'identité freinent-elles nos projets IAM ?",
+    answer: "Retrouve la structure et les règles réellement appliquées dans vos extraits Active Directory, Workday, Entra ID ou SIRH.",
+    gain: "Des semaines d'investigation deviennent quelques minutes, sans qu'aucune donnée quitte votre environnement.",
+  },
+  {
+    code: "UC10",
+    question: "Nos droits d'accès sont-ils cohérents ?",
+    answer: "Contrôle la qualité des identités, cartographie la séparation des tâches et mène des campagnes de role mining.",
+    gain: "Tout reste dans le navigateur : aucune installation, aucune donnée ne quitte le poste.",
+  },
+  {
+    code: "UC12",
+    question: "Qui a accès à notre cloud, humains et machines ?",
+    answer: "Analyse les identités et les accès cloud, identités non humaines comprises.",
+    gain: "Une même lecture de vos données Entra ID, AWS et GCP.",
+  },
+  {
+    code: "UC13",
+    question: "Que détectons-nous vraiment ?",
+    answer: "Croise votre contexte, le renseignement sur la menace et vos règles de détection.",
+    gain: "Une carte MITRE ATT&CK de votre couverture, pour voir où renforcer la détection.",
+  },
+]
+
 export interface DemoStep {
   title: string
   /** Ce que fait l'agent à cette étape. */

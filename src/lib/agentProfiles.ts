@@ -361,12 +361,12 @@ export const AGENT_PROFILES: AgentProfile[] = [
   },
 ]
 
-/** Fiche de l'agent dont le nom (tel qu'écrit dans le fichier de suivi) correspond. */
 /** Nom affiché d'un agent : son nom actuel s'il a été renommé, sinon son nom AI Showcase, sinon le libellé du fichier. */
 export function agentDisplayName(profile: AgentProfile | undefined, label: string): string {
   return profile?.name ?? profile?.showcaseName ?? label
 }
 
+/** Fiche de l'agent dont le nom (tel qu'écrit dans le fichier de suivi) correspond. */
 export function findAgentProfile(name: string): AgentProfile | undefined {
   const label = normalizeText(name) + " "
   return AGENT_PROFILES.find((p) => p.keys.some((key) => label.includes(key)))

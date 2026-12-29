@@ -26,7 +26,7 @@ interface ShowcaseAgent {
 const ALL = "Tous"
 
 /**
- * Chapitre 3 : les agents publiés sur AI Showcase, avec leur statut et leur nombre de missions
+ * Chapitre 5 : les agents publiés sur AI Showcase, avec leur statut et leur nombre de missions
  * tirés du dashboard, et les liens pour les montrer en direct. Les agents encore en préparation
  * peuvent être affichés à la demande.
  */

@@ -6,8 +6,13 @@ import { AGENT_PROFILES, findAgentProfile } from "../../lib/agentProfiles"
 import { findCriterionByKeyword } from "../../lib/criteria"
 import { useReportStore } from "../../store/reportStore"
 
+/** « Security Design Reviewer (SAM) » → « SAM » : le sigle s'il existe, sinon le nom entier. */
+function shortName(name: string): string {
+  return /\(([^)]+)\)/.exec(name)?.[1] ?? name
+}
+
 /**
- * Chapitre 5 : deux démos en direct, déroulées étape par étape devant le client. Chaque étape met
+ * Chapitre 6 : deux démos en direct, déroulées étape par étape devant le client. Chaque étape met
  * en avant une fonctionnalité de l'agent et ce que le client y gagne.
  */
 export function DemoGuide() {
@@ -147,7 +152,7 @@ export function DemoGuide() {
               className="inline-flex items-center gap-2 rounded-full bg-[var(--color-energy)] px-4 py-2 text-xs font-semibold text-[var(--color-primary)] transition-transform duration-200 hover:-translate-y-0.5"
             >
               {scenario.internal ? <Lock className="h-3.5 w-3.5" aria-hidden /> : <PlayCircle className="h-3.5 w-3.5" aria-hidden />}
-              {t(`Voir ${scenario.name.split(" ")[0]} en direct`, `See ${scenario.name.split(" ")[0]} live`)}
+              {t(`Voir ${shortName(scenario.name)} en direct`, `See ${shortName(scenario.name)} live`)}
             </a>
             {stepIndex < last ? (
               <button
@@ -165,7 +170,7 @@ export function DemoGuide() {
                   onClick={() => chooseScenario((scenarioIndex + 1) % DEMO_SCENARIOS.length)}
                   className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-white"
                 >
-                  {DEMO_SCENARIOS[(scenarioIndex + 1) % DEMO_SCENARIOS.length].name.split(" ")[0]}
+                  {shortName(DEMO_SCENARIOS[(scenarioIndex + 1) % DEMO_SCENARIOS.length].name)}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </button>
               )
