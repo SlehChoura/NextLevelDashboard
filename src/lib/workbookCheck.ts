@@ -19,7 +19,7 @@ import {
 } from "./combinedFormat"
 import { findObjectiveIdByKey, findObjectiveIdByLabel, PILOTAGE_OBJECTIVES } from "./pilotage"
 import { DASHBOARD_HEADERS } from "./seedData"
-import { cellNumber, isNotApplicable, LEADING_NUMBER, parseDateCell, readYesNo, toYesNo } from "./cellParsing"
+import { cellNumber, isNotApplicable, LEADING_NUMBER, isRecurringDue, parseDateCell, readYesNo, toYesNo } from "./cellParsing"
 import { knownColumnKind } from "./fixedFormatImport"
 
 /**
@@ -225,7 +225,7 @@ function checkActionsSheet(workbook: XLSX.WorkBook): string[] {
     }
 
     const due = col.dueDate >= 0 ? cells[col.dueDate] : ""
-    if (parseDateCell(due) === null) {
+    if (parseDateCell(due) === null && !isRecurringDue(due)) {
       warnings.push(
         `[${sheet}] Ligne ${line} : échéance « ${String(due).trim()} » illisible (attendu : date Excel, JJ/MM/AAAA ou AAAA-MM-JJ), échéance précédente conservée.`,
       )

@@ -76,6 +76,15 @@ export function toYesNo(raw: unknown): YesNo {
   return readYesNo(raw).value
 }
 
+/** Échéance écrite en toutes lettres pour une action de fond (« Suivi régulier sans date de fin »). */
+export const RECURRING_DUE_LABEL = "Suivi régulier sans date de fin"
+
+/** La cellule d'échéance décrit une action récurrente, sans date de fin, plutôt qu'une date. */
+export function isRecurringDue(raw: unknown): boolean {
+  if (typeof raw !== "string") return false
+  return /\b(suivi regulier|recurrente?s?|sans (date de )?fin|sans echeance|en continu|permanente?s?|ongoing|recurring)\b/.test(normalizeText(raw))
+}
+
 /** "YYYY-MM-DD" à partir d'une année, d'un mois (1-12) et d'un jour, ou null si la date n'existe pas. */
 function isoDate(y: number, m: number, d: number): string | null {
   const date = new Date(Date.UTC(y, m - 1, d))

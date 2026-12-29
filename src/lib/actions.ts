@@ -11,6 +11,8 @@ export interface ActionItem {
   status: ActionStatus
   /** Date d'échéance au format YYYY-MM-DD, ou "" si non renseignée. */
   dueDate: string
+  /** Action de fond, suivie en continu : pas de date de fin (`dueDate` vide), donc jamais en retard. */
+  recurring?: boolean
 }
 
 export const ACTION_STATUS_LABELS: Record<ActionStatus, string> = {
@@ -29,12 +31,17 @@ export function todayIso(): string {
 
 /** Une action non terminée dont l'échéance est passée. */
 export function isLate(action: ActionItem, today = todayIso()): boolean {
-  return action.status !== "done" && action.dueDate !== "" && action.dueDate < today
+  return action.status !== "done" && !action.recurring && action.dueDate !== "" && action.dueDate < today
 }
 
-/** Actions non terminées, triées par échéance (sans échéance en dernier). */
+/** Actions non terminées, triées par échéance (sans échéance puis suivis réguliers en dernier). */
 export function openActionsByDueDate(actions: ActionItem[]): ActionItem[] {
   return actions
     .filter((a) => a.status !== "done")
-    .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"))
+    .sort((a, b) => dueKey(a).localeCompare(dueKey(b)))
+}
+
+/** Clé de tri par échéance : les dates d'abord, puis les actions sans date, puis les suivis réguliers. */
+export function dueKey(action: ActionItem): string {
+  return action.recurring ? "9999-2" : action.dueDate || "9999-1"
 }

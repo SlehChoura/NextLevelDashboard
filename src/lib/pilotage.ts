@@ -90,6 +90,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "certifications",
     direction: "up",
     target: 10,
+    // Le fichier du 29/12 indique 12 par erreur (valeur du 06/12) : 32 confirmé par le pilotage.
     defaultCurrent: 32,
   },
   {
@@ -101,7 +102,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "agents",
     direction: "up",
     target: 20,
-    defaultCurrent: 12,
+    defaultCurrent: 14,
   },
   {
     id: "agents_industrialises",
@@ -167,7 +168,7 @@ export const PILOTAGE_OBJECTIVES: PilotageObjective[] = [
     unit: "%",
     direction: "up",
     target: 100,
-    defaultCurrent: 10,
+    defaultCurrent: 60,
   },
   {
     id: "publication_ai_showcase",

@@ -224,6 +224,20 @@ describe("onglet Actions : échéances", () => {
     expect(result.actions?.unreadableDueDates).toEqual(["Action A"])
   })
 
+  it("lit « Suivi régulier sans date de fin » comme une action récurrente, et le réécrit tel quel", () => {
+    const rows = [
+      ACT_HEADERS,
+      ["a1", "Action A", "Moi", "", "", "En cours", "Suivi régulier sans date de fin"],
+      ["a2", "Action B", "Moi", "", "", "En cours", "Récurrent"],
+    ]
+    const result = parseCombinedWorkbook(workbookFrom({ [ACTIONS_SHEET_NAME]: rows }), existing)
+    expect(result.actions?.actions.map((a) => [a.dueDate, a.recurring])).toEqual([["", true], ["", true]])
+    expect(result.actions?.unreadableDueDates).toEqual([])
+    expect(result.warnings.filter((w) => w.includes("échéance"))).toEqual([])
+    const again = parseCombinedWorkbook(roundTrip(buildCombinedWorkbook({}, {}, result.actions!.actions)), [])
+    expect(again.actions?.actions.map((a) => a.recurring)).toEqual([true, true])
+  })
+
   it("ne décale pas une échéance au fil des téléchargements et réimports", () => {
     let current: ActionItem[] = [{ ...existing[0], dueDate: "2026-11-15" }]
     for (let i = 0; i < 3; i += 1) {

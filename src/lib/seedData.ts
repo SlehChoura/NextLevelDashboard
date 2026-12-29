@@ -16,7 +16,7 @@ import { PILOTAGE_OBJECTIVES } from "./pilotage"
  * persistés (localStorage) s'en servent pour rafraîchir les données initiales déjà enregistrées
  * dans le navigateur d'un visiteur précédent, sans toucher à ce qu'il a lui-même créé.
  */
-export const SEED_VERSION = 17
+export const SEED_VERSION = 18
 
 /**
  * Date du fichier de suivi dont sont tirées les valeurs de référence du pilotage : un navigateur
@@ -28,7 +28,7 @@ export const SEED_PILOTAGE_DATE = "2026-12-29"
  * Instant d'intégration du dernier fichier de suivi : un import fait avant (même plus tôt le même
  * jour, quand deux versions du fichier se suivent) est plus ancien que ces données.
  */
-export const SEED_REFERENCE_AT = "2026-12-29T20:00:00.000Z"
+export const SEED_REFERENCE_AT = "2026-12-29T20:10:00.000Z"
 
 /** Colonnes de l'onglet "Agents IA4CYB" (première colonne = agent suivi, suivantes = critères). */
 export const DASHBOARD_HEADERS = [
@@ -124,7 +124,7 @@ export const SEED_ACTIONS: ActionItem[] = [
     title: "Identifier de nouveaux formateurs au vibe coding",
     owner: "SlehEddine CHOURA",
     objectiveId: "consultants_vibe_coding",
-    status: "todo",
+    status: "done",
     dueDate: "2026-11-15",
   },
   {
@@ -133,7 +133,8 @@ export const SEED_ACTIONS: ActionItem[] = [
     owner: "Anna VALIER",
     objectiveId: "certifications_claude",
     status: "in_progress",
-    dueDate: "2026-12-31",
+    dueDate: "",
+    recurring: true,
   },
   {
     id: "seed-action-5",
@@ -141,7 +142,8 @@ export const SEED_ACTIONS: ActionItem[] = [
     owner: "Anna VALIER",
     objectiveId: "agents_disponibles",
     status: "in_progress",
-    dueDate: "2026-12-31",
+    dueDate: "",
+    recurring: true,
   },
   {
     id: "seed-action-6",
@@ -149,7 +151,8 @@ export const SEED_ACTIONS: ActionItem[] = [
     owner: "Anna VALIER",
     objectiveId: "agents_industrialises",
     status: "in_progress",
-    dueDate: "2026-12-31",
+    dueDate: "",
+    recurring: true,
   },
   {
     id: "seed-action-7",
@@ -157,7 +160,8 @@ export const SEED_ACTIONS: ActionItem[] = [
     owner: "Anna VALIER",
     objectiveId: "missions_avec_agents",
     status: "in_progress",
-    dueDate: "2026-12-31",
+    dueDate: "",
+    recurring: true,
   },
   {
     id: "seed-action-8",
@@ -196,15 +200,15 @@ export const SEED_ACTIONS: ActionItem[] = [
     title: "Centraliser les guidelines de secure vibe coding",
     owner: "Mel ENZEN",
     objectiveId: "guidelines_cicd",
-    status: "todo",
-    dueDate: "2026-11-30",
+    status: "in_progress",
+    dueDate: "2027-01-31",
   },
   {
     id: "seed-action-13",
     title: "Ajouter un mode démo aux agents AI4CYB",
     owner: "SlehEddine CHOURA",
     objectiveId: "demo_ai_showcase",
-    status: "in_progress",
+    status: "done",
     dueDate: "2026-11-12",
   },
   {
@@ -245,7 +249,7 @@ export const SEED_ACTIONS: ActionItem[] = [
     owner: "SlehEddine CHOURA",
     objectiveId: "",
     status: "todo",
-    dueDate: "2026-12-31",
+    dueDate: "2027-01-15",
   },
   {
     id: "seed-action-19",
@@ -277,7 +281,7 @@ export const SEED_ACTIONS: ActionItem[] = [
     owner: "Anna VALIER",
     objectiveId: "agents_disponibles",
     status: "in_progress",
-    dueDate: "2026-11-30",
+    dueDate: "2027-01-31",
   },
   {
     id: "seed-action-23",
@@ -321,11 +325,11 @@ export const SEED_ACTIONS: ActionItem[] = [
   },
   {
     id: "seed-action-28",
-    title: "Etablir règles de protections des données",
-    owner: "",
+    title: "Décrire les règles de protection des données",
+    owner: "Anna VALIER",
     objectiveId: "missions_avec_agents",
     status: "todo",
-    dueDate: "2026-12-31",
+    dueDate: "2027-01-15",
   },
   {
     id: "seed-action-29",
@@ -341,7 +345,7 @@ export const SEED_ACTIONS: ActionItem[] = [
     owner: "Anna VALIER",
     objectiveId: "agents_disponibles",
     status: "in_progress",
-    dueDate: "2026-12-31",
+    dueDate: "2027-01-15",
   },
   {
     id: "seed-action-31",
@@ -380,12 +384,13 @@ const values1119 = {
   licences_claude: 23,
   publication_ai_showcase: 9,
   demo_ai_showcase: 3,
+  guidelines_cicd: 10,
 }
 /** Dashboard des agents du fichier du 19/11. */
 const dashboard1119 = { agents: 12, missions: 46, ready: 8, propale: 2 }
 
 /** Valeurs du pilotage et dashboard des agents du fichier corrigé du 06/12 (avant celui du 29/12). */
-const values1206 = { ...referenceValues, certifications_claude: 12, agents_disponibles: 14, missions_avec_agents: 52 }
+const values1206 = { ...referenceValues, certifications_claude: 12, agents_disponibles: 14, missions_avec_agents: 52, guidelines_cicd: 10 }
 const dashboard1206 = { agents: 14, missions: 52, ready: 10, propale: 3 }
 
 /** Cibles jusqu'au fichier du 11/11 : celle des BT Academies valait 5 (ramenée à 4 le 19/11). */
