@@ -1,0 +1,1 @@
+import{B as e,V as t}from"./jsx-runtime-DMxE_UAB.js";import{j as n,n as r,p as i,u as a}from"./seedMigration-DfM_aqMl.js";var o=t()(e(e=>({snapshots:a,addSnapshot:t=>e(e=>({snapshots:i(e.snapshots,t)}))}),{name:`nld-history`,version:19,migrate:(e,t)=>t>19?e:{...e,snapshots:r(e?.snapshots,n())}}));export{o as t};
