@@ -1,1 +1,0 @@
-import{R as e,z as t}from"./jsx-runtime-B5_1X5gx.js";import{j as n,n as r,p as i,u as a}from"./seedMigration-9GRAOaOV.js";var o=t()(e(e=>({snapshots:a,addSnapshot:t=>e(e=>({snapshots:i(e.snapshots,t)}))}),{name:`nld-history`,version:18,migrate:(e,t)=>t>18?e:{...e,snapshots:r(e?.snapshots,n())}}));export{o as t};
